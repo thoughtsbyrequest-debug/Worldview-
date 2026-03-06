@@ -4,967 +4,703 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WORLDVIEW v2 — Geospatial Command Center</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<title>WORLDVIEW v3 — Geospatial Command Center</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500&display=swap');
-
-:root {
-–bg: #020508;
-–panel: #03090f;
-–panel2: #040d16;
-–border: #0a2233;
-–border2: #0d3050;
-–accent: #00c8ff;
-–accent2: #ff3344;
-–accent3: #00ff88;
-–accent4: #ffaa00;
-–accent5: #cc44ff;
-–text: #7ab8d4;
-–text2: #4a8aaa;
-–dim: #1a3a4a;
-–glow: 0 0 20px rgba(0,200,255,0.35);
-–glow2: 0 0 15px rgba(255,51,68,0.4);
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+:root{
+  --bg:#020508;--panel:#03090f;--border:#0a2233;--border2:#0d3050;
+  --a:#00c8ff;--a2:#ff3344;--a3:#00ff88;--a4:#ffaa00;--a5:#cc44ff;
+  --txt:#7ab8d4;--txt2:#4a8aaa;--dim:#1a3a4a;
 }
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--txt);font-family:'Share Tech Mono',monospace;overflow:hidden;height:100vh;display:flex;flex-direction:column;user-select:none;}
+#topbar{height:46px;background:linear-gradient(180deg,#030e1a,var(--bg));border-bottom:1px solid var(--border2);display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0;z-index:200;}
+#logo{font-family:'Orbitron',sans-serif;font-weight:900;font-size:17px;letter-spacing:8px;color:var(--a);text-shadow:0 0 20px rgba(0,200,255,0.4);}
+#logo em{color:#fff;font-style:normal;}#logo sup{font-size:8px;color:var(--a3);vertical-align:super;letter-spacing:2px;}
+#top-status{display:flex;gap:14px;font-size:10px;color:var(--txt2);}
+.ts{display:flex;align-items:center;gap:4px;}
+.dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.dot.g{background:var(--a3);box-shadow:0 0 5px var(--a3);animation:blink 2s infinite;}
+.dot.r{background:var(--a2);box-shadow:0 0 5px var(--a2);animation:blink 0.9s infinite;}
+.dot.o{background:var(--a4);box-shadow:0 0 5px var(--a4);}
+.dot.b{background:var(--a);box-shadow:0 0 5px var(--a);animation:blink 3s infinite;}
+.dot.p{background:var(--a5);box-shadow:0 0 5px var(--a5);}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.15}}
+#clock{font-family:'Orbitron',sans-serif;font-size:12px;color:var(--a);letter-spacing:3px;min-width:130px;text-align:right;}
+#main{display:flex;flex:1;overflow:hidden;}
+.sp{width:248px;background:var(--panel);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;flex-shrink:0;}
+#lp{border-right:1px solid var(--border2);}#rp{border-left:1px solid var(--border2);}
+.sec{border-bottom:1px solid var(--border);padding:11px 13px;}
+.sec-t{font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:3px;color:var(--txt2);margin-bottom:9px;display:flex;align-items:center;gap:5px;}
+.sec-t::after{content:'';flex:1;height:1px;background:var(--border);}
+.lr{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(10,34,51,0.5);cursor:pointer;border-radius:2px;padding-left:2px;transition:background 0.1s;}
+.lr:last-child{border-bottom:none;}
+.lr:active{background:rgba(0,200,255,0.04);}
+.ll2{display:flex;align-items:center;gap:7px;font-size:11px;}
+.li{font-size:12px;width:18px;text-align:center;}
+.lc{font-size:9px;color:var(--txt2);margin-right:7px;}
+.tog{width:28px;height:14px;border-radius:7px;background:var(--dim);position:relative;transition:background 0.2s;flex-shrink:0;}
+.tog.on{background:var(--a);box-shadow:0 0 7px rgba(0,200,255,0.4);}
+.tog::after{content:'';position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left 0.2s;}
+.tog.on::after{left:16px;}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.sb{background:rgba(0,0,0,0.3);border:1px solid var(--border);padding:7px 5px;border-radius:3px;text-align:center;}
+.sv{font-family:'Orbitron',sans-serif;font-size:16px;}
+.sl{font-size:8px;color:var(--txt2);letter-spacing:1px;margin-top:2px;}
+.ai{padding:6px 0;border-bottom:1px solid rgba(10,34,51,0.45);font-size:10px;line-height:1.5;}
+.ai:last-child{border-bottom:none;}
+.at{font-size:8px;letter-spacing:1px;padding:1px 4px;border-radius:2px;display:inline-block;margin-bottom:2px;}
+.at.s{background:rgba(255,51,68,0.15);color:var(--a2);border:1px solid rgba(255,51,68,0.3);}
+.at.j{background:rgba(255,170,0,0.12);color:var(--a4);border:1px solid rgba(255,170,0,0.25);}
+.at.m{background:rgba(0,200,255,0.08);color:var(--a);border:1px solid rgba(0,200,255,0.2);}
+.at.a{background:rgba(0,255,136,0.08);color:var(--a3);border:1px solid rgba(0,255,136,0.2);}
+.at.w{background:rgba(204,68,255,0.1);color:var(--a5);border:1px solid rgba(204,68,255,0.2);}
+.atime{font-size:9px;color:var(--dim);}
+@keyframes fi{0%{background:rgba(255,51,68,0.1)}100%{background:transparent}}
+.flash{animation:fi 1.2s ease;}
+.pr{margin-bottom:9px;}
+.pl{display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px;}
+.pb{height:3px;background:var(--dim);border-radius:2px;overflow:hidden;}
+.pf{height:100%;border-radius:2px;}
+.pf.r{background:linear-gradient(90deg,var(--a2),#880011);}
+.pf.o{background:linear-gradient(90deg,var(--a4),#884400);}
+.pf.b{background:linear-gradient(90deg,var(--a),#005577);}
+.ti{display:flex;gap:7px;padding:6px 0;border-bottom:1px solid rgba(10,34,51,0.45);font-size:10px;}
+.ti:last-child{border-bottom:none;}
+.tt{color:var(--a);font-size:9px;min-width:36px;padding-top:1px;}
+.tb{width:2px;border-radius:1px;min-height:14px;flex-shrink:0;}
+.tb.r{background:var(--a2)}.tb.b{background:var(--a)}.tb.o{background:var(--a4)}.tb.g{background:var(--a3)}
+.tx{color:var(--txt);line-height:1.4;font-size:10px;}
+.tx b{color:#ddeeff;}
+.sar{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid rgba(10,34,51,0.35);font-size:10px;}
+.sar:last-child{border-bottom:none;}
+.san{color:#cde;}
+.sas{font-size:9px;padding:2px 5px;border-radius:2px;}
+.sas.act{background:rgba(0,255,136,0.1);color:var(--a3);border:1px solid rgba(0,255,136,0.25);}
+.sas.pas{background:rgba(0,200,255,0.08);color:var(--a);border:1px solid rgba(0,200,255,0.2);}
+.sas.sch{background:rgba(20,50,70,0.5);color:var(--txt2);border:1px solid var(--border);}
+.vr{font-size:9px;color:var(--txt2);padding:3px 0;border-bottom:1px solid rgba(10,34,51,0.25);line-height:1.5;}
+.vr:last-child{border-bottom:none;}
+.vr span{color:var(--a2);}
+.xr{display:flex;justify-content:space-between;font-size:10px;padding:3px 0;border-bottom:1px solid rgba(10,34,51,0.25);}
+.xr:last-child{border-bottom:none;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--dim);border-radius:2px;}
 
-- { margin:0; padding:0; box-sizing:border-box; }
+/* GLOBE */
+#gw{flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#010c18 0%,#020508 55%,#000203 100%);}
+#gc{display:block;width:100%;height:100%;}
+#scan{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(180deg,transparent,rgba(0,200,255,0.04),transparent);animation:sa 9s linear infinite;pointer-events:none;z-index:5;}
+@keyframes sa{0%{top:-2px}100%{top:100%}}
+.cn{position:absolute;width:32px;height:32px;pointer-events:none;}
+.cn.tl{top:12px;left:12px;border-top:1px solid var(–a);border-left:1px solid var(–a);}
+.cn.tr{top:12px;right:12px;border-top:1px solid var(–a);border-right:1px solid var(–a);}
+.cn.bl{bottom:12px;left:12px;border-bottom:1px solid var(–a);border-left:1px solid var(–a);}
+.cn.br{bottom:12px;right:12px;border-bottom:1px solid var(–a);border-right:1px solid var(–a);}
+#thr{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-family:‘Orbitron’,sans-serif;font-size:8px;letter-spacing:3px;background:rgba(255,51,68,0.1);border:1px solid rgba(255,51,68,0.3);color:var(–a2);padding:3px 10px;border-radius:2px;pointer-events:none;animation:blink 1.5s infinite;white-space:nowrap;}
 
-body {
-background: var(–bg);
-color: var(–text);
-font-family: ‘Share Tech Mono’, monospace;
-overflow: hidden;
-height: 100vh;
-display: flex;
-flex-direction: column;
-user-select: none;
-}
+/* POPUP */
+#popup{position:absolute;background:rgba(1,6,14,0.97);border:1px solid var(–border2);border-radius:4px;padding:11px 14px;font-size:11px;min-width:190px;max-width:240px;display:none;z-index:150;box-shadow:0 4px 30px rgba(0,0,0,0.9);pointer-events:auto;}
+.pt{font-family:‘Orbitron’,sans-serif;font-size:9px;color:var(–a);margin-bottom:7px;letter-spacing:1px;padding-right:20px;}
+.pc{position:absolute;top:8px;right:10px;cursor:pointer;color:var(–txt2);font-size:13px;line-height:1;}
+.pc:hover{color:#fff;}
+.pr2{display:flex;justify-content:space-between;gap:12px;margin-bottom:3px;}
+.pk{color:var(–txt2);font-size:10px;}
+.pv{color:#fff;font-size:10px;}
+.plink{color:var(–a);text-decoration:none;font-size:10px;}
+.plink:hover{color:#fff;}
 
-/* ── TOPBAR ── */
-#topbar {
-height: 48px;
-background: linear-gradient(180deg, #030e1a 0%, var(–bg) 100%);
-border-bottom: 1px solid var(–border2);
-display: flex;
-align-items: center;
-justify-content: space-between;
-padding: 0 18px;
-flex-shrink: 0;
-z-index: 200;
-}
-#logo {
-font-family: ‘Orbitron’, sans-serif;
-font-weight: 900;
-font-size: 18px;
-letter-spacing: 8px;
-color: var(–accent);
-text-shadow: var(–glow);
-}
-#logo em { color: #fff; font-style: normal; }
-#logo sup { font-size: 9px; color: var(–accent3); letter-spacing: 2px; vertical-align: super; }
+/* CSS LABELS on globe */
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.glabel{position:absolute;transform:translate(-50%,-50%);font-family:‘Orbitron’,sans-serif;font-size:8px;letter-spacing:2px;color:rgba(160,220,240,0.7);white-space:nowrap;text-shadow:0 0 8px rgba(0,200,255,0.5);pointer-events:none;}
+.glabel.region{font-size:7px;color:rgba(100,180,210,0.5);letter-spacing:3px;}
+.glabel.ocean{font-size:7px;color:rgba(0,100,150,0.4);letter-spacing:4px;font-style:italic;}
 
-#top-status {
-display: flex;
-gap: 18px;
-font-size: 10px;
-color: var(–text2);
-letter-spacing: 0.5px;
-}
-.ts { display:flex; align-items:center; gap:5px; }
-.dot { width:5px; height:5px; border-radius:50%; flex-shrink:0; }
-.dot.g { background:var(–accent3); box-shadow:0 0 6px var(–accent3); animation:blink 2s infinite; }
-.dot.r { background:var(–accent2); box-shadow:0 0 6px var(–accent2); animation:blink 0.9s infinite; }
-.dot.o { background:var(–accent4); box-shadow:0 0 6px var(–accent4); }
-.dot.b { background:var(–accent); box-shadow:0 0 6px var(–accent); animation:blink 3s infinite; }
-@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.25} }
+/* LEGEND */
+#legend{position:absolute;bottom:28px;right:12px;background:rgba(1,6,14,0.88);border:1px solid var(–border);padding:9px 11px;border-radius:3px;font-size:9px;pointer-events:none;}
+.lgr{display:flex;align-items:center;gap:7px;margin-bottom:4px;}
+.lgr:last-child{margin-bottom:0;}
+.lgd{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.lgl{color:rgba(160,200,220,0.7);}
 
-#clock {
-font-family: ‘Orbitron’, sans-serif;
-font-size: 12px;
-color: var(–accent);
-letter-spacing: 3px;
-min-width: 130px;
-text-align: right;
-}
+#cbar{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:8px;color:rgba(0,200,255,0.35);letter-spacing:2px;pointer-events:none;white-space:nowrap;}
 
-/* ── MAIN ── */
-#main { display:flex; flex:1; overflow:hidden; }
-
-/* ── PANELS ── */
-.side-panel {
-width: 252px;
-background: var(–panel);
-display: flex;
-flex-direction: column;
-overflow-y: auto;
-overflow-x: hidden;
-flex-shrink: 0;
-z-index: 100;
-}
-#left-panel { border-right: 1px solid var(–border2); }
-#right-panel { border-left: 1px solid var(–border2); }
-
-.sec {
-border-bottom: 1px solid var(–border);
-padding: 12px 14px;
-}
-.sec-title {
-font-family: ‘Orbitron’, sans-serif;
-font-size: 8px;
-letter-spacing: 3px;
-color: var(–text2);
-margin-bottom: 10px;
-display: flex;
-align-items: center;
-gap: 6px;
-}
-.sec-title::after { content:’’; flex:1; height:1px; background:var(–border); }
-
-/* Layer rows */
-.layer-row {
-display: flex;
-align-items: center;
-justify-content: space-between;
-padding: 6px 0;
-border-bottom: 1px solid rgba(10,34,51,0.6);
-cursor: pointer;
-transition: background 0.15s;
-border-radius: 2px;
-padding-left: 2px;
-}
-.layer-row:last-child { border-bottom: none; }
-.layer-row:active { background: rgba(0,200,255,0.05); }
-.layer-left { display:flex; align-items:center; gap:8px; font-size:11px; }
-.layer-ico { font-size:13px; width:18px; text-align:center; }
-.layer-name { color: var(–text); }
-.layer-cnt { font-size:9px; color:var(–text2); margin-left:auto; margin-right:8px; }
-
-/* Toggle */
-.tog {
-width:30px; height:15px;
-border-radius:8px;
-background: var(–dim);
-position:relative;
-transition: background 0.2s;
-flex-shrink:0;
-}
-.tog.on { background:var(–accent); box-shadow:0 0 8px rgba(0,200,255,0.4); }
-.tog::after {
-content:’’;
-position:absolute;
-width:11px; height:11px;
-border-radius:50%;
-background:#fff;
-top:2px; left:2px;
-transition:left 0.2s;
-}
-.tog.on::after { left:17px; }
-
-/* Stats grid */
-.stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
-.stat-box {
-background: rgba(0,200,255,0.03);
-border: 1px solid var(–border);
-padding:8px 6px;
-border-radius:3px;
-text-align:center;
-position:relative;
-overflow:hidden;
-}
-.stat-box::before {
-content:’’;
-position:absolute;
-bottom:0; left:0; right:0;
-height:2px;
-}
-.stat-box.blue::before { background:var(–accent); }
-.stat-box.red::before { background:var(–accent2); }
-.stat-box.green::before { background:var(–accent3); }
-.stat-box.orange::before { background:var(–accent4); }
-.stat-val { font-family:‘Orbitron’,sans-serif; font-size:17px; }
-.stat-box.blue .stat-val { color:var(–accent); }
-.stat-box.red .stat-val { color:var(–accent2); }
-.stat-box.green .stat-val { color:var(–accent3); }
-.stat-box.orange .stat-val { color:var(–accent4); }
-.stat-lbl { font-size:8px; color:var(–text2); letter-spacing:1px; margin-top:2px; }
-
-/* Alert feed */
-.alert-item {
-padding:7px 0;
-border-bottom:1px solid rgba(10,34,51,0.5);
-font-size:10px;
-line-height:1.5;
-}
-.alert-item:last-child { border-bottom:none; }
-.atag {
-font-size:8px; letter-spacing:1.5px;
-padding:1px 5px; border-radius:2px;
-display:inline-block; margin-bottom:2px;
-}
-.atag.s { background:rgba(255,51,68,0.15); color:var(–accent2); border:1px solid rgba(255,51,68,0.3); }
-.atag.j { background:rgba(255,170,0,0.12); color:var(–accent4); border:1px solid rgba(255,170,0,0.25); }
-.atag.m { background:rgba(0,200,255,0.08); color:var(–accent); border:1px solid rgba(0,200,255,0.2); }
-.atag.a { background:rgba(0,255,136,0.08); color:var(–accent3); border:1px solid rgba(0,255,136,0.2); }
-.atag.w { background:rgba(204,68,255,0.1); color:var(–accent5); border:1px solid rgba(204,68,255,0.2); }
-.alert-time { font-size:9px; color:var(–dim); margin-top:1px; }
-@keyframes flashIn { 0%{background:rgba(255,51,68,0.12)} 100%{background:transparent} }
-.flash { animation:flashIn 1.2s ease; }
-
-/* Progress */
-.prog-row { margin-bottom:10px; }
-.prog-label { display:flex; justify-content:space-between; font-size:10px; margin-bottom:4px; }
-.prog-bar { height:3px; background:var(–dim); border-radius:2px; overflow:hidden; }
-.prog-fill { height:100%; border-radius:2px; }
-.prog-fill.r { background:linear-gradient(90deg,var(–accent2),#aa1122); }
-.prog-fill.o { background:linear-gradient(90deg,var(–accent4),#aa6600); }
-.prog-fill.b { background:linear-gradient(90deg,var(–accent),#0088bb); }
-
-/* Timeline */
-.tl-item { display:flex; gap:8px; padding:7px 0; border-bottom:1px solid rgba(10,34,51,0.5); font-size:10px; }
-.tl-item:last-child { border-bottom:none; }
-.tl-t { color:var(–accent); font-size:9px; min-width:38px; padding-top:2px; }
-.tl-bar { width:2px; border-radius:1px; min-height:16px; flex-shrink:0; }
-.tl-bar.r { background:var(–accent2); }
-.tl-bar.b { background:var(–accent); }
-.tl-bar.o { background:var(–accent4); }
-.tl-bar.g { background:var(–accent3); }
-.tl-txt { color:var(–text); line-height:1.45; }
-.tl-txt b { color:#e0f0ff; }
-
-/* Sat list */
-.sat-row { display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid rgba(10,34,51,0.4); font-size:10px; }
-.sat-row:last-child { border-bottom:none; }
-.sat-n { color:#cde; }
-.sat-s { font-size:9px; padding:2px 5px; border-radius:2px; }
-.sat-s.act { background:rgba(0,255,136,0.1); color:var(–accent3); border:1px solid rgba(0,255,136,0.25); }
-.sat-s.pas { background:rgba(0,200,255,0.08); color:var(–accent); border:1px solid rgba(0,200,255,0.2); }
-.sat-s.sch { background:rgba(26,58,74,0.5); color:var(–text2); border:1px solid var(–border); }
-
-/* Vessel list */
-.vessel-row { font-size:9px; color:var(–text2); padding:3px 0; border-bottom:1px solid rgba(10,34,51,0.3); line-height:1.5; }
-.vessel-row:last-child { border-bottom:none; }
-.vessel-row span { color:var(–accent2); }
-
-/* Airspace */
-.air-row { display:flex; justify-content:space-between; font-size:10px; padding:3px 0; border-bottom:1px solid rgba(10,34,51,0.3); }
-.air-row:last-child { border-bottom:none; }
-
-/* Scrollbar */
-::-webkit-scrollbar { width:3px; }
-::-webkit-scrollbar-track { background:transparent; }
-::-webkit-scrollbar-thumb { background:var(–dim); border-radius:2px; }
-
-/* ── GLOBE CONTAINER ── */
-#globe-wrap {
-flex:1;
-position:relative;
-overflow:hidden;
-background: radial-gradient(ellipse at 50% 50%, #021020 0%, #010508 65%, #000305 100%);
-}
-#globe-canvas { display:block; width:100%; height:100%; }
-
-/* Grid overlay */
-#grid-overlay {
-position:absolute; inset:0; pointer-events:none;
-background:
-repeating-linear-gradient(0deg,transparent,transparent 49px,rgba(0,200,255,0.015) 50px),
-repeating-linear-gradient(90deg,transparent,transparent 49px,rgba(0,200,255,0.015) 50px);
-}
-
-/* Corners */
-.corn { position:absolute; width:36px; height:36px; pointer-events:none; }
-.corn.tl { top:14px;left:14px; border-top:1.5px solid var(–accent); border-left:1.5px solid var(–accent); }
-.corn.tr { top:14px;right:14px; border-top:1.5px solid var(–accent); border-right:1.5px solid var(–accent); }
-.corn.bl { bottom:14px;left:14px; border-bottom:1.5px solid var(–accent); border-left:1.5px solid var(–accent); }
-.corn.br { bottom:14px;right:14px; border-bottom:1.5px solid var(–accent); border-right:1.5px solid var(–accent); }
-
-/* Scanline */
-#scan {
-position:absolute; top:0; left:0; right:0; height:3px;
-background:linear-gradient(180deg,transparent,rgba(0,200,255,0.06),transparent);
-animation:scanAnim 8s linear infinite; pointer-events:none; z-index:5;
-}
-@keyframes scanAnim { 0%{top:-3px} 100%{top:100%} }
-
-/* Popup */
-#popup {
-position:absolute;
-background:rgba(3,10,18,0.95);
-border:1px solid var(–border2);
-border-radius:4px;
-padding:10px 14px;
-font-size:11px;
-min-width:180px;
-pointer-events:none;
-display:none;
-z-index:50;
-box-shadow:0 4px 24px rgba(0,0,0,0.6);
-}
-#popup .pop-title { font-family:‘Orbitron’,sans-serif; font-size:10px; color:var(–accent); margin-bottom:6px; letter-spacing:1px; }
-#popup .pop-row { display:flex; justify-content:space-between; gap:16px; margin-bottom:3px; }
-#popup .pop-key { color:var(–text2); }
-#popup .pop-val { color:#fff; }
-
-/* Coords bar */
-#coords-bar {
-position:absolute; bottom:12px; left:50%; transform:translateX(-50%);
-font-size:9px; color:rgba(0,200,255,0.45); letter-spacing:2px; pointer-events:none;
-white-space:nowrap;
-}
-
-/* Threat badge */
-#threat {
-position:absolute; top:14px; left:50%; transform:translateX(-50%);
-font-family:‘Orbitron’,sans-serif; font-size:9px; letter-spacing:3px;
-background:rgba(255,51,68,0.12); border:1px solid rgba(255,51,68,0.35);
-color:var(–accent2); padding:4px 12px; border-radius:2px; pointer-events:none;
-animation:blink 1.5s infinite;
-}
-
-/* ── BOTTOM BAR ── */
-#botbar {
-height:32px;
-background:var(–panel);
-border-top:1px solid var(–border2);
-display:flex; align-items:center;
-padding:0 14px; gap:16px;
-font-size:9px; color:var(–text2);
-flex-shrink:0; letter-spacing:0.5px;
-}
-#botbar b { color:var(–accent); }
-.bsep { color:var(–border2); }
+#botbar{height:30px;background:var(–panel);border-top:1px solid var(–border2);display:flex;align-items:center;padding:0 12px;gap:14px;font-size:9px;color:var(–txt2);flex-shrink:0;}
+#botbar b{color:var(–a);}
+.bs{color:var(–border2);}
 </style>
 
 </head>
 <body>
 
-<!-- TOPBAR -->
-
 <div id="topbar">
-  <div id="logo">WORLD<em>VIEW</em> <sup>v2</sup></div>
+  <div id="logo">WORLD<em>VIEW</em><sup>v3</sup></div>
   <div id="top-status">
     <div class="ts"><div class="dot g"></div>OSINT LIVE</div>
-    <div class="ts"><div class="dot r"></div>CONFLICT ACTIVE</div>
+    <div class="ts"><div class="dot r"></div>CONFLICT ZONE</div>
     <div class="ts"><div class="dot o"></div>GPS JAM ×9</div>
     <div class="ts"><div class="dot b"></div>147 VESSELS</div>
     <div class="ts"><div class="dot g"></div>2,841 FLIGHTS</div>
-    <div class="ts"><div class="dot b"></div>23 WEBCAMS</div>
+    <div class="ts"><div class="dot p"></div>23 WEBCAMS</div>
   </div>
   <div id="clock">--:--:-- UTC</div>
 </div>
-
-<!-- MAIN -->
 
 <div id="main">
 
 <!-- LEFT PANEL -->
 
-<div class="side-panel" id="left-panel">
-
+<div class="sp" id="lp">
   <div class="sec">
-    <div class="sec-title">DATA LAYERS</div>
-
-```
-<div class="layer-row" id="lr-flights" onclick="toggleLayer('flights')">
-  <div class="layer-left"><span class="layer-ico">✈</span><span class="layer-name">Military Flights</span></div>
-  <span class="layer-cnt" id="lc-flights">247</span>
-  <div class="tog on" id="tog-flights"></div>
-</div>
-<div class="layer-row" id="lr-commercial" onclick="toggleLayer('commercial')">
-  <div class="layer-left"><span class="layer-ico">🛩</span><span class="layer-name">Commercial ADS-B</span></div>
-  <span class="layer-cnt" id="lc-commercial">2,594</span>
-  <div class="tog on" id="tog-commercial"></div>
-</div>
-<div class="layer-row" id="lr-maritime" onclick="toggleLayer('maritime')">
-  <div class="layer-left"><span class="layer-ico">⛴</span><span class="layer-name">Maritime AIS</span></div>
-  <span class="layer-cnt" id="lc-maritime">147</span>
-  <div class="tog on" id="tog-maritime"></div>
-</div>
-<div class="layer-row" id="lr-jamming" onclick="toggleLayer('jamming')">
-  <div class="layer-left"><span class="layer-ico">📡</span><span class="layer-name">GPS Jamming</span></div>
-  <span class="layer-cnt" id="lc-jamming">9 zones</span>
-  <div class="tog on" id="tog-jamming"></div>
-</div>
-<div class="layer-row" id="lr-satellites" onclick="toggleLayer('satellites')">
-  <div class="layer-left"><span class="layer-ico">🛰</span><span class="layer-name">Sat Passes</span></div>
-  <span class="layer-cnt" id="lc-satellites">5</span>
-  <div class="tog on" id="tog-satellites"></div>
-</div>
-<div class="layer-row" id="lr-strikes" onclick="toggleLayer('strikes')">
-  <div class="layer-left"><span class="layer-ico">💥</span><span class="layer-name">Strike Events</span></div>
-  <span class="layer-cnt" id="lc-strikes">18</span>
-  <div class="tog on" id="tog-strikes"></div>
-</div>
-<div class="layer-row" id="lr-airspace" onclick="toggleLayer('airspace')">
-  <div class="layer-left"><span class="layer-ico">🚫</span><span class="layer-name">Airspace Closures</span></div>
-  <span class="layer-cnt" id="lc-airspace">9 FIRs</span>
-  <div class="tog on" id="tog-airspace"></div>
-</div>
-<div class="layer-row" id="lr-webcams" onclick="toggleLayer('webcams')">
-  <div class="layer-left"><span class="layer-ico">📷</span><span class="layer-name">Live Webcams</span></div>
-  <span class="layer-cnt" id="lc-webcams">23</span>
-  <div class="tog on" id="tog-webcams"></div>
-</div>
-<div class="layer-row" id="lr-geography" onclick="toggleLayer('geography')">
-  <div class="layer-left"><span class="layer-ico">🗺</span><span class="layer-name">Geography</span></div>
-  <span class="layer-cnt"></span>
-  <div class="tog on" id="tog-geography"></div>
-</div>
-<div class="layer-row" id="lr-grid" onclick="toggleLayer('grid')">
-  <div class="layer-left"><span class="layer-ico">⊞</span><span class="layer-name">Lat/Lon Grid</span></div>
-  <span class="layer-cnt"></span>
-  <div class="tog on" id="tog-grid"></div>
-</div>
-```
-
+    <div class="sec-t">DATA LAYERS</div>
+    <div class="lr" onclick="TL('geography')"><div class="ll2"><span class="li">🗺</span><span>Geography + Labels</span></div><div class="tog on" id="tog-geography"></div></div>
+    <div class="lr" onclick="TL('grid')"><div class="ll2"><span class="li">⊞</span><span>Lat/Lon Grid</span></div><div class="tog on" id="tog-grid"></div></div>
+    <div class="lr" onclick="TL('strikes')"><div class="ll2"><span class="li">💥</span><span>Strike Events</span></div><span class="lc">18</span><div class="tog on" id="tog-strikes"></div></div>
+    <div class="lr" onclick="TL('maritime')"><div class="ll2"><span class="li">⛴</span><span>Maritime AIS</span></div><span class="lc" id="lc-m">147</span><div class="tog on" id="tog-maritime"></div></div>
+    <div class="lr" onclick="TL('flights')"><div class="ll2"><span class="li">✈</span><span>Military Flights</span></div><span class="lc" id="lc-f">247</span><div class="tog on" id="tog-flights"></div></div>
+    <div class="lr" onclick="TL('commercial')"><div class="ll2"><span class="li">🛩</span><span>Commercial ADS-B</span></div><span class="lc" id="lc-c">2,594</span><div class="tog on" id="tog-commercial"></div></div>
+    <div class="lr" onclick="TL('jamming')"><div class="ll2"><span class="li">📡</span><span>GPS Jamming</span></div><span class="lc">9</span><div class="tog on" id="tog-jamming"></div></div>
+    <div class="lr" onclick="TL('airspace')"><div class="ll2"><span class="li">🚫</span><span>Airspace Closures</span></div><span class="lc">9</span><div class="tog on" id="tog-airspace"></div></div>
+    <div class="lr" onclick="TL('webcams')"><div class="ll2"><span class="li">📷</span><span>Live Webcams</span></div><span class="lc">23</span><div class="tog on" id="tog-webcams"></div></div>
+    <div class="lr" onclick="TL('satellites')"><div class="ll2"><span class="li">🛰</span><span>Sat Passes</span></div><span class="lc">5</span><div class="tog on" id="tog-satellites"></div></div>
   </div>
-
   <div class="sec">
-    <div class="sec-title">LIVE STATS</div>
-    <div class="stat-grid">
-      <div class="stat-box red"><div class="stat-val" id="sv-strikes">18</div><div class="stat-lbl">STRIKES</div></div>
-      <div class="stat-box orange"><div class="stat-val" id="sv-jam">9</div><div class="stat-lbl">JAM ZONES</div></div>
-      <div class="stat-box blue"><div class="stat-val" id="sv-ships">147</div><div class="stat-lbl">VESSELS</div></div>
-      <div class="stat-box green"><div class="stat-val" id="sv-sats">5</div><div class="stat-lbl">SAT PASSES</div></div>
+    <div class="sec-t">LIVE STATS</div>
+    <div class="sg">
+      <div class="sb"><div class="sv" style="color:var(--a2)" id="sv-str">18</div><div class="sl">STRIKES</div></div>
+      <div class="sb"><div class="sv" style="color:var(--a4)">9</div><div class="sl">JAM ZONES</div></div>
+      <div class="sb"><div class="sv" style="color:var(--a)" id="sv-ship">147</div><div class="sl">VESSELS</div></div>
+      <div class="sb"><div class="sv" style="color:var(--a3)">5</div><div class="sl">SAT PASSES</div></div>
     </div>
   </div>
-
   <div class="sec">
-    <div class="sec-title">ALERT FEED</div>
-    <div id="alert-feed"></div>
+    <div class="sec-t">ALERT FEED</div>
+    <div id="afeed"></div>
   </div>
-
   <div class="sec">
-    <div class="sec-title">INTERNET DISRUPTION</div>
-    <div class="prog-row">
-      <div class="prog-label"><span>Iran AS12880</span><span style="color:var(--accent2)">↓ 78%</span></div>
-      <div class="prog-bar"><div class="prog-fill r" style="width:78%"></div></div>
-    </div>
-    <div class="prog-row">
-      <div class="prog-label"><span>Iraq Bandwidth</span><span style="color:var(--accent4)">↓ 34%</span></div>
-      <div class="prog-bar"><div class="prog-fill o" style="width:34%"></div></div>
-    </div>
-    <div class="prog-row">
-      <div class="prog-label"><span>Lebanon BGP</span><span style="color:var(--accent2)">↓ 91%</span></div>
-      <div class="prog-bar"><div class="prog-fill r" style="width:91%"></div></div>
-    </div>
-    <div class="prog-row">
-      <div class="prog-label"><span>Syria Backbone</span><span style="color:var(--accent4)">↓ 52%</span></div>
-      <div class="prog-bar"><div class="prog-fill o" style="width:52%"></div></div>
-    </div>
+    <div class="sec-t">INTERNET DISRUPTION</div>
+    <div class="pr"><div class="pl"><span>Iran AS12880</span><span style="color:var(--a2)">↓78%</span></div><div class="pb"><div class="pf r" style="width:78%"></div></div></div>
+    <div class="pr"><div class="pl"><span>Iraq Bandwidth</span><span style="color:var(--a4)">↓34%</span></div><div class="pb"><div class="pf o" style="width:34%"></div></div></div>
+    <div class="pr"><div class="pl"><span>Lebanon BGP</span><span style="color:var(--a2)">↓91%</span></div><div class="pb"><div class="pf r" style="width:91%"></div></div></div>
+    <div class="pr"><div class="pl"><span>Syria Backbone</span><span style="color:var(--a4)">↓52%</span></div><div class="pb"><div class="pf o" style="width:52%"></div></div></div>
   </div>
-
 </div>
 
 <!-- GLOBE -->
 
-<div id="globe-wrap">
-  <canvas id="globe-canvas"></canvas>
-  <div id="grid-overlay"></div>
+<div id="gw">
+  <canvas id="gc"></canvas>
   <div id="scan"></div>
-  <div class="corn tl"></div>
-  <div class="corn tr"></div>
-  <div class="corn bl"></div>
-  <div class="corn br"></div>
-  <div id="threat">⚠ THREAT LEVEL: CRITICAL — OP EPIC FURY ACTIVE</div>
+  <div class="cn tl"></div><div class="cn tr"></div><div class="cn bl"></div><div class="cn br"></div>
+  <div id="thr">⚠ THREAT LEVEL: CRITICAL — OP EPIC FURY ACTIVE</div>
+  <div id="labels"></div>
   <div id="popup">
-    <div class="pop-title" id="pop-title">LOCATION</div>
-    <div id="pop-body"></div>
+    <div class="pc" onclick="closePopup()">✕</div>
+    <div class="pt" id="pt">INFO</div>
+    <div id="pb"></div>
   </div>
-  <div id="coords-bar">LAT --°  /  LON --°  /  DRAG TO ROTATE  /  SCROLL TO ZOOM</div>
+  <div id="legend">
+    <div class="lgr"><div class="lgd" style="background:#ff1122;box-shadow:0 0 5px #ff1122"></div><span class="lgl">Strike Site (click for BDA)</span></div>
+    <div class="lgr"><div class="lgd" style="background:#ff5522;box-shadow:0 0 5px #ff5522"></div><span class="lgl">Military Flight</span></div>
+    <div class="lgr"><div class="lgd" style="background:#0077cc;box-shadow:0 0 5px #0077cc"></div><span class="lgl">Commercial Flight</span></div>
+    <div class="lgr"><div class="lgd" style="background:#00aacc;box-shadow:0 0 5px #00aacc"></div><span class="lgl">Vessel / AIS Track</span></div>
+    <div class="lgr"><div class="lgd" style="background:#ffaa00;box-shadow:0 0 5px #ffaa00"></div><span class="lgl">GPS Jamming Zone</span></div>
+    <div class="lgr"><div class="lgd" style="background:#00ff88;box-shadow:0 0 5px #00ff88"></div><span class="lgl">Webcam LIVE (click)</span></div>
+    <div class="lgr"><div class="lgd" style="background:#cc44ff;box-shadow:0 0 5px #cc44ff"></div><span class="lgl">Satellite Pass</span></div>
+  </div>
+  <div id="cbar">DRAG TO ROTATE · SCROLL/PINCH TO ZOOM · TAP MARKERS FOR INFO</div>
 </div>
 
 <!-- RIGHT PANEL -->
 
-<div class="side-panel" id="right-panel">
-
+<div class="sp" id="rp">
   <div class="sec">
-    <div class="sec-title">OP EPIC FURY — TIMELINE</div>
-    <div id="timeline"></div>
+    <div class="sec-t">OP EPIC FURY — TIMELINE</div>
+    <div id="tl"></div>
   </div>
-
   <div class="sec">
-    <div class="sec-title">SATELLITE PASSES</div>
-    <div class="sat-row"><div><div class="sat-n">Maxar WV-3</div><div style="font-size:9px;color:var(--text2)">30cm optical</div></div><div class="sat-s act">ACTIVE</div></div>
-    <div class="sat-row"><div><div class="sat-n">Capella SAR-5</div><div style="font-size:9px;color:var(--text2)">X-band SAR</div></div><div class="sat-s pas">PASSING</div></div>
-    <div class="sat-row"><div><div class="sat-n">USA-234 Topaz</div><div style="font-size:9px;color:var(--text2)">Classified NRO</div></div><div class="sat-s act">ACTIVE</div></div>
-    <div class="sat-row"><div><div class="sat-n">Gaofen-3</div><div style="font-size:9px;color:var(--text2)">C-band SAR</div></div><div class="sat-s sch">T+47 MIN</div></div>
-    <div class="sat-row"><div><div class="sat-n">Persona-2</div><div style="font-size:9px;color:var(--text2)">0.5m optical</div></div><div class="sat-s sch">T+91 MIN</div></div>
+    <div class="sec-t">SATELLITE PASSES</div>
+    <div class="sar"><div><div class="san">Maxar WV-3</div><div style="font-size:9px;color:var(--txt2)">30cm optical</div></div><div class="sas act">ACTIVE</div></div>
+    <div class="sar"><div><div class="san">Capella SAR-5</div><div style="font-size:9px;color:var(--txt2)">X-band SAR</div></div><div class="sas pas">PASSING</div></div>
+    <div class="sar"><div><div class="san">USA-234 Topaz</div><div style="font-size:9px;color:var(--txt2)">Classified NRO</div></div><div class="sas act">ACTIVE</div></div>
+    <div class="sar"><div><div class="san">Gaofen-3</div><div style="font-size:9px;color:var(--txt2)">C-band SAR</div></div><div class="sas sch">T+47 MIN</div></div>
+    <div class="sar"><div><div class="san">Persona-2</div><div style="font-size:9px;color:var(--txt2)">0.5m optical</div></div><div class="sas sch">T+91 MIN</div></div>
   </div>
-
   <div class="sec">
-    <div class="sec-title">VESSELS — STRAIT OF HORMUZ</div>
-    <div class="prog-row">
-      <div class="prog-label"><span>Tanker transits</span><span style="color:var(--accent4)">↓ 41%</span></div>
-      <div class="prog-bar"><div class="prog-fill r" style="width:59%"></div></div>
-    </div>
-    <div class="prog-row">
-      <div class="prog-label"><span>AIS dark vessels</span><span style="color:var(--accent2)">12</span></div>
-      <div class="prog-bar"><div class="prog-fill r" style="width:82%"></div></div>
-    </div>
-    <div style="margin-top:8px;">
-      <div class="vessel-row">VLCC FORTUNE STAR — <span>AIS DARK 03:42Z</span></div>
-      <div class="vessel-row">MV PACIFIC JADE — <span>COURSE REVERSAL</span></div>
-      <div class="vessel-row">MT EAGLE VISTA — <span>ANCHORED ANCH.9</span></div>
-      <div class="vessel-row">BW CORAL — <span>SPEED ANOMALY</span></div>
-      <div class="vessel-row">CRUDE TITAN — <span>AIS DARK 04:11Z</span></div>
-      <div class="vessel-row">LNG PERSEUS — <span>DIVERTING OMAN</span></div>
-    </div>
+    <div class="sec-t">VESSELS — HORMUZ</div>
+    <div class="pr"><div class="pl"><span>Tanker transits</span><span style="color:var(--a4)">↓41%</span></div><div class="pb"><div class="pf r" style="width:59%"></div></div></div>
+    <div class="pr"><div class="pl"><span>AIS dark vessels</span><span style="color:var(--a2)">12</span></div><div class="pb"><div class="pf r" style="width:82%"></div></div></div>
+    <div class="vr">VLCC FORTUNE STAR — <span>AIS DARK 03:42Z</span></div>
+    <div class="vr">MV PACIFIC JADE — <span>COURSE REVERSAL</span></div>
+    <div class="vr">MT EAGLE VISTA — <span>ANCHORED ANCH.9</span></div>
+    <div class="vr">BW CORAL — <span>SPEED ANOMALY</span></div>
+    <div class="vr">CRUDE TITAN — <span>AIS DARK 04:11Z</span></div>
   </div>
-
   <div class="sec">
-    <div class="sec-title">AIRSPACE STATUS</div>
-    <div class="air-row"><span>OIIX Tehran FIR</span><span style="color:var(--accent2)">CLOSED</span></div>
-    <div class="air-row"><span>ORBB Baghdad FIR</span><span style="color:var(--accent2)">RESTRICTED</span></div>
-    <div class="air-row"><span>LCCC Nicosia FIR</span><span style="color:var(--accent4)">CAUTION</span></div>
-    <div class="air-row"><span>LLLL Tel Aviv FIR</span><span style="color:var(--accent2)">NOTAM</span></div>
-    <div class="air-row"><span>OJAC Amman FIR</span><span style="color:var(--accent4)">CAUTION</span></div>
-    <div class="air-row"><span>OOKB Tbilisi FIR</span><span style="color:var(--accent3)">NORMAL</span></div>
-    <div class="air-row"><span>OMAE Dubai FIR</span><span style="color:var(--accent4)">CAUTION</span></div>
-    <div class="air-row"><span>OKAC Kuwait FIR</span><span style="color:var(--accent2)">RESTRICTED</span></div>
+    <div class="sec-t">AIRSPACE STATUS</div>
+    <div class="xr"><span>OIIX Tehran FIR</span><span style="color:var(--a2)">CLOSED</span></div>
+    <div class="xr"><span>ORBB Baghdad FIR</span><span style="color:var(--a2)">RESTRICTED</span></div>
+    <div class="xr"><span>LCCC Nicosia FIR</span><span style="color:var(--a4)">CAUTION</span></div>
+    <div class="xr"><span>LLLL Tel Aviv FIR</span><span style="color:var(--a2)">NOTAM</span></div>
+    <div class="xr"><span>OJAC Amman FIR</span><span style="color:var(--a4)">CAUTION</span></div>
+    <div class="xr"><span>OMAE Dubai FIR</span><span style="color:var(--a4)">CAUTION</span></div>
+    <div class="xr"><span>OKAC Kuwait FIR</span><span style="color:var(--a2)">RESTRICTED</span></div>
   </div>
-
   <div class="sec">
-    <div class="sec-title">LIVE WEBCAMS — CLICK GLOBE 📷</div>
-    <div style="font-size:10px;color:var(--text2);line-height:1.8;">
-      <div>📷 Dubai Marina Cam <span style="color:var(--accent3);float:right">LIVE</span></div>
-      <div>📷 Strait of Hormuz <span style="color:var(--accent3);float:right">LIVE</span></div>
-      <div>📷 Tel Aviv Port <span style="color:var(--accent4);float:right">DELAYED</span></div>
-      <div>📷 Beirut Harbour <span style="color:var(--accent2);float:right">OFFLINE</span></div>
-      <div>📷 Istanbul Bosphorus <span style="color:var(--accent3);float:right">LIVE</span></div>
-      <div>📷 Cairo Intl Airport <span style="color:var(--accent3);float:right">LIVE</span></div>
-      <div style="color:var(--text2);font-size:9px;margin-top:6px;">Tap 📷 markers on globe to open stream</div>
+    <div class="sec-t">LIVE WEBCAMS</div>
+    <div style="font-size:10px;color:var(--txt2);line-height:1.9;">
+      <div>📷 Dubai Marina <span style="color:var(--a3);float:right">LIVE</span></div>
+      <div>📷 Strait of Hormuz <span style="color:var(--a3);float:right">LIVE</span></div>
+      <div>📷 Istanbul Bosphorus <span style="color:var(--a3);float:right">LIVE</span></div>
+      <div>📷 Cairo Airport <span style="color:var(--a3);float:right">LIVE</span></div>
+      <div>📷 Tel Aviv Port <span style="color:var(--a4);float:right">DELAYED</span></div>
+      <div>📷 Beirut Harbour <span style="color:var(--a2);float:right">OFFLINE</span></div>
+      <div style="font-size:9px;margin-top:5px;color:var(--dim)">Tap 🟢 dots on globe to open stream</div>
     </div>
   </div>
-
 </div>
 </div>
-
-<!-- BOTTOM BAR -->
 
 <div id="botbar">
-  <b>WORLDVIEW v2</b>
-  <span class="bsep">|</span> DATA: <b>OSINT AGGREGATED</b>
-  <span class="bsep">|</span> SOURCES: <b>ADS-B · AIS · GPSJAM · MAXAR · CAPELLA · WINDY</b>
-  <span class="bsep">|</span> CLASS: <b>UNCLASSIFIED // OPEN SOURCE</b>
-  <span class="bsep">|</span> <span id="bot-time">--:--:-- UTC</span>
+  <b>WORLDVIEW v3</b><span class="bs">|</span>DATA:<b>OSINT</b><span class="bs">|</span>SOURCES:<b>ADS-B·AIS·GPSJAM·MAXAR·WINDY</b><span class="bs">|</span>CLASS:<b>UNCLASSIFIED//OPEN SOURCE</b><span class="bs">|</span><span id="bt">--:--:-- UTC</span>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
 <script>
-// ═══════════════════════════════════════════
-// CLOCK
-// ═══════════════════════════════════════════
-function updateClock() {
-  const n = new Date();
-  const t = [n.getUTCHours(),n.getUTCMinutes(),n.getUTCSeconds()].map(x=>String(x).padStart(2,'0')).join(':') + ' UTC';
-  document.getElementById('clock').textContent = t;
-  document.getElementById('bot-time').textContent = t;
+// ═══════════ CLOCK ═══════════
+function ck(){
+  const n=new Date();
+  const t=[n.getUTCHours(),n.getUTCMinutes(),n.getUTCSeconds()].map(x=>String(x).padStart(2,'0')).join(':')+' UTC';
+  document.getElementById('clock').textContent=t;
+  document.getElementById('bt').textContent=t;
 }
-setInterval(updateClock,1000); updateClock();
+setInterval(ck,1000);ck();
 
-// ═══════════════════════════════════════════
-// THREE.JS GLOBE
-// ═══════════════════════════════════════════
-const canvas = document.getElementById('globe-canvas');
-const wrap = document.getElementById('globe-wrap');
-const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+// ═══════════ THREE.JS SETUP ═══════════
+const canvas=document.getElementById('gc');
+const wrap=document.getElementById('gw');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(42,1,0.1,100);
+camera.position.z=2.7;
 
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(42,1,0.1,100);
-camera.position.z = 2.6;
-
-// Groups for each layer
-const groups = {
-  geography: new THREE.Group(),
-  grid: new THREE.Group(),
-  strikes: new THREE.Group(),
-  maritime: new THREE.Group(),
-  flights: new THREE.Group(),
-  commercial: new THREE.Group(),
-  jamming: new THREE.Group(),
-  satellites: new THREE.Group(),
-  airspace: new THREE.Group(),
-  webcams: new THREE.Group(),
-};
-Object.values(groups).forEach(g => scene.add(g));
-
-// Layer visibility state
-const layerState = {};
-Object.keys(groups).forEach(k => layerState[k] = true);
-
-// ── Lighting ──
-scene.add(new THREE.AmbientLight(0x1a3a5a, 3));
-const sun = new THREE.DirectionalLight(0x6699cc, 2);
-sun.position.set(4,2,3); scene.add(sun);
-const fill = new THREE.DirectionalLight(0x002244, 0.8);
-fill.position.set(-3,-1,-2); scene.add(fill);
-
-// ── Globe base ──
-const earthGeo = new THREE.SphereGeometry(1, 64, 64);
-
-// Ocean (solid dark blue)
-const oceanMat = new THREE.MeshPhongMaterial({
-  color: 0x031828, emissive: 0x010810, shininess: 60,
-  specular: 0x114466
+// Groups for all layers
+const G={};
+['geography','grid','strikes','maritime','flights','commercial','jamming','airspace','webcams','satellites'].forEach(k=>{
+  G[k]=new THREE.Group();
+  scene.add(G[k]);
 });
-scene.add(new THREE.Mesh(earthGeo, oceanMat));
+const state={};
+Object.keys(G).forEach(k=>state[k]=true);
+
+// ═══════════ LIGHTING ═══════════
+scene.add(new THREE.AmbientLight(0x0a1e2e,5));
+const sun=new THREE.DirectionalLight(0x5599cc,2.8);
+sun.position.set(5,3,4);scene.add(sun);
+const fill=new THREE.DirectionalLight(0x001133,0.8);
+fill.position.set(-4,-2,-3);scene.add(fill);
+
+// ═══════════ EARTH BASE ═══════════
+const earthMesh=new THREE.Mesh(
+  new THREE.SphereGeometry(1,72,72),
+  new THREE.MeshPhongMaterial({
+    color:0x020e1c,
+    emissive:0x010609,
+    shininess:60,
+    specular:0x0a3055
+  })
+);
+scene.add(earthMesh);
 
 // Atmosphere
-scene.add(new THREE.Mesh(
-  new THREE.SphereGeometry(1.06,32,32),
-  new THREE.MeshBasicMaterial({color:0x0066aa, transparent:true, opacity:0.07, side:THREE.BackSide})
-));
-scene.add(new THREE.Mesh(
-  new THREE.SphereGeometry(1.03,32,32),
-  new THREE.MeshBasicMaterial({color:0x003366, transparent:true, opacity:0.12, side:THREE.BackSide})
-));
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.08,32,32),
+  new THREE.MeshBasicMaterial({color:0x0044aa,transparent:true,opacity:0.055,side:THREE.BackSide})));
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.04,32,32),
+  new THREE.MeshBasicMaterial({color:0x001a44,transparent:true,opacity:0.1,side:THREE.BackSide})));
 
-// ── Helper: lat/lon to Vec3 ──
-function ll(lat,lon,r=1.005) {
-  const phi = (90-lat)*Math.PI/180;
-  const theta = (lon+180)*Math.PI/180;
-  return new THREE.Vector3(
-    -Math.sin(phi)*Math.cos(theta)*r,
-    Math.cos(phi)*r,
-    Math.sin(phi)*Math.sin(theta)*r
-  );
+// ═══════════ HELPERS ═══════════
+function ll(lat,lon,r=1.002){
+  const phi=(90-lat)*Math.PI/180;
+  const th=(lon+180)*Math.PI/180;
+  return new THREE.Vector3(-Math.sin(phi)*Math.cos(th)*r,Math.cos(phi)*r,Math.sin(phi)*Math.sin(th)*r);
+}
+function addLine(pts,col,opa,grp){
+  const g=new THREE.BufferGeometry().setFromPoints(pts);
+  const m=new THREE.LineBasicMaterial({color:col,transparent:true,opacity:opa});
+  grp.add(new THREE.Line(g,m));
+}
+function addDot(lat,lon,r,col,grp,ud={}){
+  const m=new THREE.Mesh(new THREE.SphereGeometry(r,10,10),new THREE.MeshBasicMaterial({color:col}));
+  m.position.copy(ll(lat,lon,1.014));
+  m.userData=ud;
+  grp.add(m);
+  return m;
+}
+function addRing(lat,lon,inner,outer,col,opa,grp){
+  const m=new THREE.Mesh(new THREE.RingGeometry(inner,outer,32),
+    new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:opa,side:THREE.DoubleSide}));
+  m.position.copy(ll(lat,lon,1.014));
+  m.lookAt(0,0,0);
+  grp.add(m);
+  return m;
 }
 
-function addLine(pts, color, opacity, group, linewidth=1) {
-  const g = new THREE.BufferGeometry().setFromPoints(pts);
-  const m = new THREE.LineBasicMaterial({color, transparent:true, opacity, linewidth});
-  group.add(new THREE.Line(g,m));
+// ═══════════ GRID ═══════════
+for(let lat=-80;lat<=80;lat+=15){
+  const pts=[];for(let lon=-180;lon<=180;lon+=2)pts.push(ll(lat,lon,1.001));
+  addLine(pts,lat===0?0x0d4466:0x061520,lat===0?0.55:0.2,G.grid);
+}
+for(let lon=-180;lon<180;lon+=15){
+  const pts=[];for(let lat=-88;lat<=88;lat+=2)pts.push(ll(lat,lon,1.001));
+  addLine(pts,lon===0?0x0d4466:0x061520,lon===0?0.55:0.2,G.grid);
 }
 
-// ── GEOGRAPHY: Simplified continent outlines ──
-// These are simplified polygon approximations of major landmasses
-const continents = [
-  // North America
-  [[71,-141],[70,-130],[68,-115],[72,-100],[73,-85],[68,-80],[62,-65],[47,-53],[44,-66],[41,-70],[35,-76],[25,-80],[20,-87],[15,-85],[10,-83],[8,-77],[9,-79],[4,-77],[7,-73],[10,-63],[11,-62],[14,-61],[13,-59],[11,-62],[11,-64],[14,-67],[18,-68],[19,-70],[18,-72],[20,-74],[22,-80],[24,-82],[26,-80],[29,-81],[30,-81],[32,-80],[35,-75],[37,-76],[38,-75],[39,-74],[41,-72],[42,-70],[44,-67],[47,-53],[49,-54],[51,-56],[52,-55],[53,-58],[55,-59],[58,-64],[60,-65],[61,-64],[62,-64],[63,-68],[64,-72],[64,-78],[62,-78],[60,-82],[58,-84],[58,-78],[59,-74],[62,-68],[64,-64],[65,-60],[65,-56],[64,-52],[62,-50],[60,-46],[57,-54],[58,-64],[62,-66],[64,-62],[64,-56],[62,-50],[64,-46],[65,-42],[65,-38],[62,-32],[58,-26],[52,-32],[50,-36],[47,-53],[47,-54],[45,-64],[44,-66],[43,-70],[41,-72],[41,-70],[40,-74],[38,-75],[35,-75],[32,-80],[30,-81],[28,-81],[26,-80],[24,-82],[22,-80],[20,-75],[18,-72],[18,-68],[16,-62],[14,-61],[12,-62],[11,-65],[11,-74],[9,-79],[8,-77],[10,-83],[14,-85],[15,-88],[18,-88],[20,-88],[21,-90],[22,-90],[21,-87],[19,-90],[17,-92],[17,-90],[16,-92],[15,-92],[15,-90],[14,-92],[14,-91],[15,-90],[16,-89],[17,-88],[16,-87],[15,-85],[13,-85],[11,-84],[10,-83],[8,-77],[9,-79],[10,-75],[11,-74],[11,-65],[12,-62],[14,-61],[15,-62],[17,-62],[18,-63],[18,-62],[20,-75],[21,-75],[22,-80],[24,-82],[26,-80],[28,-81],[29,-81],[32,-80],[35,-75],[37,-76],[38,-75],[40,-74],[41,-72],[42,-70],[44,-67],[47,-53],[49,-54],[51,-56],[52,-55],[53,-58],[55,-59],[58,-64],[62,-66],[64,-62],[65,-60],[66,-62],[68,-64],[70,-65],[72,-65],[74,-63],[74,-58],[72,-56],[70,-58],[68,-66],[66,-68],[64,-72],[63,-74],[62,-78],[60,-82],[58,-84],[58,-78],[59,-74],[62,-68],[64,-64],[65,-60],[66,-62],[68,-64],[70,-70],[72,-75],[73,-80],[74,-82],[74,-85],[72,-90],[70,-95],[68,-100],[66,-105],[64,-110],[62,-115],[60,-120],[58,-125],[56,-130],[54,-132],[52,-130],[50,-128],[48,-125],[46,-124],[44,-124],[42,-124],[38,-123],[37,-122],[35,-121],[34,-120],[32,-117],[30,-115],[28,-113],[26,-110],[24,-110],[22,-108],[20,-105],[18,-103],[16,-100],[14,-92],[13,-87],[12,-87],[11,-84],[10,-83],[10,-84],[12,-86],[13,-87],[14,-89],[14,-92],[15,-92],[16,-89],[17,-88],[16,-87],[15,-85],[13,-85],[11,-84],[10,-83],[10,-85],[11,-84],[13,-83],[16,-88],[17,-92],[17,-90],[16,-91],[15,-90],[14,-92],[14,-91],[15,-90],[16,-89],[17,-88],[16,-87],[15,-86],[14,-86],[13,-85],[12,-86],[11,-84],[9,-79],[8,-77],[9,-75],[10,-75],[11,-74],[11,-65],[13,-59],[14,-61],[15,-62],[17,-62],[18,-63],[19,-65],[20,-75],[22,-80],[24,-82],[26,-80],[29,-81],[30,-81],[32,-80],[35,-75],[38,-75],[40,-74],[41,-72],[44,-66],[47,-53],[49,-53],[50,-55],[52,-56],[54,-58],[56,-60],[58,-64],[60,-65],[62,-64],[64,-62],[64,-56],[62,-50],[64,-46],[65,-42],[66,-38],[65,-34],[62,-32],[58,-26],[54,-32],[50,-36],[47,-53],[47,-66],[45,-64],[44,-66],[43,-70],[41,-72],[40,-74],[38,-76],[37,-76],[35,-75],[32,-80],[30,-81],[28,-81],[26,-80],[24,-82],[22,-80],[20,-75],[18,-72],[18,-68],[16,-62],[14,-61],[12,-62],[11,-65],[11,-74],[9,-79],[8,-77],[10,-83],[14,-85],[15,-88],[18,-88],[20,-88],[21,-90],[22,-90],[21,-87],[19,-90],[17,-92],[17,-90],[16,-92],[15,-92],[15,-90],[14,-92],[14,-91],[15,-90],[16,-89],[17,-88],[16,-87],[15,-85],[13,-85],[11,-84],[10,-83],[10,-85],[12,-86],[14,-86],[16,-88],[17,-92],[17,-90],[16,-91],[15,-90],[14,-92],[14,-91],[15,-90],[16,-89],[17,-88],[16,-87],[15,-86],[14,-86],[13,-85],[12,-86],[11,-84],[9,-79],[8,-77],[9,-75],[10,-75],[11,-74],[11,-65],[13,-59],[14,-61],[16,-62],[18,-63],[19,-65],[20,-75],[22,-80],[24,-82],[26,-80],[29,-81],[30,-81],[32,-80],[35,-75],[38,-75],[40,-74],[41,-72],[44,-66],[47,-53]],
-
-  // Europe (simplified)
-  [[71,28],[70,30],[68,28],[65,24],[62,22],[60,18],[58,12],[56,8],[54,8],[52,4],[50,2],[48,0],[46,2],[44,4],[42,4],[40,4],[38,2],[36,2],[36,6],[37,10],[38,14],[38,16],[40,18],[42,20],[44,22],[46,24],[48,22],[50,18],[52,14],[54,10],[56,8],[58,6],[60,6],[62,8],[64,10],[66,14],[68,16],[70,20],[71,24],[71,28]],
-
-  // Africa (simplified)
-  [[37,10],[36,10],[34,10],[32,12],[30,14],[28,16],[26,14],[24,12],[22,10],[20,14],[18,14],[16,12],[14,14],[12,14],[10,14],[8,12],[6,8],[4,6],[2,8],[0,8],[-2,8],[-4,10],[-6,10],[-8,12],[-10,12],[-12,12],[-14,12],[-16,12],[-18,12],[-20,14],[-22,14],[-24,14],[-26,16],[-28,16],[-30,18],[-32,18],[-34,20],[-34,26],[-32,28],[-30,30],[-28,32],[-26,34],[-24,36],[-22,34],[-20,36],[-18,36],[-16,36],[-14,36],[-12,40],[-10,40],[-8,36],[-6,38],[-4,38],[-2,40],[0,44],[2,44],[4,44],[6,44],[8,42],[10,42],[12,44],[14,44],[16,42],[18,42],[20,38],[22,38],[24,38],[26,34],[28,30],[30,26],[32,24],[34,22],[36,16],[37,10]],
-
-  // Asia/Middle East (simplified)
-  [[70,30],[72,40],[70,50],[68,60],[66,70],[64,78],[62,82],[60,88],[58,94],[56,100],[54,106],[52,110],[50,114],[48,118],[46,122],[44,126],[42,130],[40,128],[38,122],[36,118],[34,116],[32,120],[30,122],[28,120],[26,120],[24,118],[22,114],[20,110],[18,108],[16,106],[14,100],[12,100],[10,98],[8,98],[6,100],[4,102],[2,102],[0,104],[-2,108],[-4,108],[-6,106],[-8,114],[-8,120],[-6,108],[-4,108],[-2,104],[0,104],[2,102],[4,102],[6,100],[8,98],[10,78],[12,44],[14,44],[16,42],[18,42],[20,38],[22,38],[24,38],[26,38],[28,36],[30,34],[32,34],[34,36],[36,36],[38,36],[40,36],[42,38],[44,40],[46,46],[48,48],[50,50],[52,48],[54,44],[56,40],[58,40],[60,44],[62,48],[64,52],[66,58],[68,62],[70,66],[72,68],[72,62],[70,56],[68,50],[66,44],[64,38],[62,34],[60,30],[60,32],[62,36],[64,40],[66,46],[68,52],[70,58],[72,64],[72,70],[70,74],[68,76],[66,74],[64,72],[62,70],[60,68],[58,66],[56,64],[54,60],[52,56],[50,52],[48,48],[46,44],[44,40],[42,38],[40,36],[38,36],[36,36],[34,36],[32,34],[30,34],[28,34],[26,34],[24,36],[22,38],[20,40],[18,42],[16,44],[14,46],[12,50],[10,50],[12,52],[14,54],[16,56],[18,60],[20,62],[22,60],[24,58],[26,56],[28,56],[30,56],[32,56],[34,58],[36,58],[38,56],[40,52],[42,50],[44,48],[46,48],[48,50],[50,52],[52,56],[54,60],[56,62],[58,64],[60,68],[62,70],[64,72],[66,76],[68,78],[70,76],[72,74],[72,68],[70,62],[68,56],[66,52],[64,48],[62,44],[60,42],[58,42],[56,44],[54,48],[52,52],[50,56],[48,58],[46,58],[44,56],[42,54],[40,50],[38,46],[36,44],[34,42],[32,38],[30,34],[28,32],[26,32],[24,34],[22,38],[20,42],[18,46],[16,50],[14,52],[12,52],[10,52],[8,52],[6,50],[4,46],[2,44],[0,44],[2,44],[4,44],[6,44],[8,42],[10,42],[12,44],[14,44],[16,42],[18,42],[20,38],[22,38],[24,38],[26,34],[28,34],[30,34],[32,34],[34,36],[36,36],[38,36],[40,36],[42,38],[44,38],[46,40],[48,42],[50,44],[52,44],[54,46],[56,46],[58,44],[60,44],[62,46],[64,48],[66,50],[68,52],[70,54],[72,58],[72,62],[70,66],[68,70],[66,72],[64,76],[62,78],[60,80],[58,80],[56,82],[54,84],[52,86],[50,88],[48,90],[46,92],[44,94],[42,96],[40,98],[38,96],[36,92],[34,90],[32,88],[30,86],[28,84],[26,86],[24,88],[22,88],[20,86],[18,84],[16,82],[14,80],[12,78],[10,76],[8,76],[6,78],[4,78],[6,80],[8,82],[10,80],[12,78],[14,76],[16,74],[18,74],[20,76],[22,78],[24,80],[26,82],[28,84],[30,86],[32,88],[34,90],[36,92],[38,96],[40,98],[42,96],[44,94],[46,92],[48,90],[50,88],[52,86],[54,84],[56,82],[58,80],[60,80],[62,78],[64,76],[66,74],[68,72],[70,68],[72,64],[72,58],[70,54],[68,52],[66,50],[64,48],[62,46],[60,44],[58,44],[56,44],[54,46],[52,44],[50,44],[48,42],[46,40],[44,38],[42,38],[40,36],[38,36],[36,36],[34,36],[32,34],[30,30],[28,30],[26,30],[28,32],[30,34],[32,36],[34,38],[36,38],[38,36],[40,36],[42,38],[44,40],[46,44],[48,48],[50,52],[52,56],[54,60],[56,64],[58,66],[60,68],[62,70],[64,72],[66,76],[68,78],[70,78],[72,76],[72,72],[70,68],[68,64],[66,60],[64,56],[62,52],[60,50],[58,52],[56,56],[54,58],[52,58],[50,56],[48,54],[46,52],[44,50],[42,48],[40,44],[38,42],[36,40],[34,38],[32,36],[30,32],[28,28],[26,28],[28,30],[30,32],[32,36],[34,40],[36,42],[38,44],[40,46],[42,50],[44,52],[46,54],[48,56],[50,58],[52,60],[54,62],[56,64],[58,66],[60,70],[62,74],[64,76],[66,78],[68,80],[70,80],[72,78],[72,74],[70,70],[68,68],[66,64],[64,60],[62,58],[60,58],[58,60],[56,62],[54,62],[52,60],[50,58],[48,56],[46,52],[44,48],[42,46],[40,44],[38,42],[36,38],[34,36],[32,32],[30,28],[28,26],[26,26],[24,28],[22,32],[20,38],[18,44],[16,50],[14,56],[12,58],[10,58],[8,56],[6,54],[4,52],[2,50],[0,48],[-2,46],[-4,44],[-6,44],[-8,44],[-10,42],[-12,40],[-14,38],[-16,36],[-18,36],[-20,36],[-22,34],[-24,34],[-26,34],[-28,32],[-30,30],[-32,28],[-34,26],[-34,22],[-32,18],[-30,18],[-28,16],[-26,16],[-24,14],[-22,14],[-20,14],[-18,12],[-16,12],[-14,12],[-12,12],[-10,12],[-8,12],[-6,8],[-4,6],[-2,8],[0,8],[2,8],[4,6],[6,8],[8,12],[10,14],[12,14],[14,14],[16,12],[18,14],[20,14],[22,10],[24,12],[26,14],[28,16],[30,14],[32,12],[34,10],[36,10],[37,10],[38,10],[40,12],[42,14],[44,16],[46,18],[48,20],[50,22],[52,24],[54,26],[56,28],[58,30],[60,30],[62,34],[64,38],[66,44],[68,50],[70,56],[72,62],[72,68],[70,74],[68,76],[66,78],[64,80],[62,82],[60,86],[58,90],[56,92],[54,94],[52,96],[50,100],[48,102],[46,102],[44,104],[42,104],[40,104],[38,104],[36,106],[34,108],[32,110],[30,108],[28,106],[26,104],[24,104],[22,106],[20,108],[18,108],[16,106],[14,100],[12,100],[10,98],[8,98],[6,100],[4,102],[2,104],[0,104],[-2,108],[-4,108],[-6,106],[-8,114],[-8,120],[-6,108],[-4,104],[0,104],[2,102],[4,100],[6,100],[8,98],[10,78],[12,44],[14,44],[16,42],[18,42],[20,38],[22,38],[24,38],[26,34],[28,30],[30,26],[32,24],[34,22],[36,16],[38,10],[40,10],[42,12],[44,14],[46,16],[48,20],[50,22],[52,24],[54,26],[56,28],[58,32],[60,36],[62,42],[64,48],[66,54],[68,60],[70,66],[72,70],[72,64],[70,58],[68,52],[66,46],[64,40],[62,34],[60,30],[58,30],[56,32],[54,34],[52,36],[50,40],[48,44],[46,46],[44,46],[42,44],[40,42],[38,40],[36,36],[34,34],[32,34],[30,34],[28,36],[26,38],[24,38],[22,38],[20,40],[18,42],[16,44],[14,46],[12,50],[10,52],[8,54],[6,56],[4,58],[2,60],[0,60],[-2,58],[-4,56],[-6,56],[-8,54],[-10,52],[-12,50],[-14,50],[-16,50],[-18,50],[-20,48],[-22,46],[-24,46],[-26,46],[-28,46],[-30,46],[-32,44],[-34,40],[-34,32],[-32,26],[-30,24],[-28,22],[-26,20],[-24,18],[-22,16],[-20,14],[-18,12],[-16,12],[-14,12],[-12,12],[-10,12],[-8,12],[-6,8],[-4,6],[-2,8],[0,8],[2,8],[4,6],[6,8],[8,12],[10,14],[12,14],[14,14],[16,12],[18,14],[20,14],[22,10],[24,12],[26,14],[28,16],[30,14],[32,12],[34,10],[36,10],[38,10],[40,12],[42,14],[44,14],[46,14],[48,16],[50,18],[52,20],[54,24],[56,28],[58,32],[60,36],[62,42],[64,48],[66,54],[68,60],[70,66],[72,70]],
-
-  // South America (simplified)
-  [[12,-72],[10,-64],[8,-60],[6,-60],[4,-52],[2,-52],[0,-50],[-2,-48],[-4,-44],[-6,-38],[-8,-36],[-10,-36],[-12,-38],[-14,-40],[-16,-40],[-18,-40],[-20,-40],[-22,-42],[-24,-44],[-26,-48],[-28,-50],[-30,-52],[-32,-54],[-34,-56],[-36,-58],[-38,-62],[-40,-64],[-42,-66],[-44,-66],[-46,-68],[-48,-70],[-50,-72],[-52,-72],[-54,-70],[-56,-68],[-54,-66],[-52,-68],[-50,-68],[-48,-66],[-46,-62],[-44,-58],[-42,-56],[-40,-58],[-38,-60],[-36,-58],[-34,-54],[-32,-52],[-30,-50],[-28,-48],[-26,-46],[-24,-44],[-22,-42],[-20,-40],[-18,-38],[-16,-38],[-14,-40],[-12,-38],[-10,-36],[-8,-36],[-6,-38],[-4,-44],[-2,-50],[0,-50],[2,-52],[4,-52],[6,-60],[8,-60],[10,-64],[12,-72],[14,-70],[16,-68],[12,-72]],
-
-  // Australia (simplified)
-  [[-14,136],[-16,136],[-18,136],[-20,138],[-22,140],[-24,140],[-26,140],[-28,140],[-30,140],[-32,140],[-34,140],[-36,140],[-38,140],[-38,148],[-36,150],[-34,152],[-32,152],[-30,154],[-28,154],[-26,154],[-24,152],[-22,150],[-20,148],[-18,146],[-16,146],[-14,136],[-12,136],[-14,136]],
+// ═══════════ GEOGRAPHY ═══════════
+// Detailed continent outlines with clear distinct shapes
+const CONTINENTS=[
+  {name:'NORTH AMERICA',col:0x00bbdd,pts:[
+    [71,-141],[68,-137],[64,-138],[60,-142],[57,-136],[54,-130],[50,-128],[46,-124],[42,-124],[38,-123],
+    [34,-120],[30,-116],[26,-110],[22,-106],[18,-103],[14,-92],[12,-86],[10,-84],[8,-78],[9,-77],
+    [11,-74],[14,-61],[16,-62],[18,-66],[20,-72],[22,-78],[24,-80],[28,-80],[30,-81],[32,-80],
+    [34,-77],[36,-76],[38,-75],[40,-74],[42,-71],[44,-66],[47,-53],[50,-54],[53,-58],[56,-60],
+    [58,-64],[60,-65],[62,-64],[64,-62],[66,-64],[68,-66],[70,-68],[72,-72],[74,-80],[74,-86],
+    [72,-90],[70,-96],[68,-102],[66,-108],[64,-114],[62,-120],[60,-126],[58,-134],[56,-134],[54,-130]
+  ]},
+  {name:'SOUTH AMERICA',col:0x00bbdd,pts:[
+    [12,-72],[10,-62],[8,-60],[4,-52],[0,-50],[-4,-44],[-8,-36],[-10,-36],[-14,-40],[-18,-40],
+    [-22,-42],[-26,-48],[-30,-50],[-34,-58],[-38,-62],[-42,-64],[-46,-66],[-50,-70],[-54,-70],
+    [-55,-68],[-54,-65],[-50,-68],[-46,-62],[-42,-56],[-38,-58],[-34,-52],[-30,-50],[-26,-46],
+    [-22,-42],[-18,-38],[-14,-38],[-10,-36],[-6,-38],[-2,-50],[2,-52],[6,-58],[10,-62],[12,-72]
+  ]},
+  {name:'EUROPE',col:0x00bbdd,pts:[
+    [71,26],[68,28],[65,24],[62,20],[58,12],[55,8],[52,4],[48,0],[44,4],[40,4],[36,2],
+    [36,6],[38,14],[40,18],[44,22],[48,22],[52,14],[56,8],[58,6],[60,6],[62,8],[64,10],
+    [66,14],[68,16],[70,20],[71,24],[71,26]
+  ]},
+  {name:'AFRICA',col:0x00bbdd,pts:[
+    [37,10],[30,14],[24,12],[18,14],[12,14],[8,12],[4,6],[0,8],[-4,10],[-8,12],[-12,12],
+    [-16,12],[-20,14],[-24,14],[-28,16],[-32,18],[-34,20],[-34,26],[-30,30],[-26,34],
+    [-22,36],[-18,36],[-14,38],[-10,40],[-6,38],[-2,40],[4,44],[8,42],[12,44],[16,42],
+    [20,38],[24,36],[26,34],[28,30],[30,24],[32,22],[34,16],[36,10],[37,10]
+  ]},
+  {name:'ASIA',col:0x00bbdd,pts:[
+    [70,30],[68,40],[64,50],[60,58],[56,62],[52,56],[48,46],[44,40],[40,36],[36,36],
+    [32,34],[28,34],[24,52],[22,60],[18,74],[12,78],[8,76],[6,80],[10,80],[14,76],
+    [18,74],[22,78],[26,82],[30,80],[34,76],[38,72],[42,72],[46,68],[50,68],[54,64],
+    [58,62],[62,68],[66,72],[70,72],[72,70],[72,60],[70,50],[68,40],[70,30]
+  ]},
+  {name:'AUSTRALIA',col:0x00bbdd,pts:[
+    [-14,130],[-16,136],[-20,138],[-24,140],[-28,140],[-32,140],[-36,140],[-38,148],
+    [-36,150],[-32,152],[-28,154],[-24,152],[-20,148],[-16,146],[-14,136],[-12,130],[-14,130]
+  ]},
+  {name:'GREENLAND',col:0x0099bb,pts:[
+    [76,-72],[74,-60],[72,-52],[70,-52],[68,-56],[66,-54],[64,-50],[62,-44],[60,-46],
+    [62,-52],[64,-58],[66,-62],[68,-64],[70,-68],[72,-72],[74,-74],[76,-72]
+  ]},
 ];
 
-continents.forEach(coords => {
-  const pts = [];
-  for (let i = 0; i < coords.length; i++) {
-    const [lat,lon] = coords[i];
-    pts.push(ll(lat,lon,1.002));
-  }
-  // close the shape
-  if(pts.length > 1) pts.push(pts[0]);
-  addLine(pts, 0x00aacc, 0.7, groups.geography);
-  
-  // Fill with slight coloring using mesh
-  if(coords.length > 3) {
-    const shape = new THREE.BufferGeometry().setFromPoints(pts);
-    const mat = new THREE.LineBasicMaterial({color:0x003344,transparent:true,opacity:0.3});
-    groups.geography.add(new THREE.Line(shape, mat));
-  }
+// Additional regional detail
+const REGIONS=[
+  {name:'UK/IRELAND',col:0x0099bb,pts:[[58,-5],[56,-4],[54,-4],[52,-4],[50,-4],[50,0],[52,2],[54,2],[56,0],[58,-2],[58,-5]]},
+  {name:'JAPAN',col:0x0099bb,pts:[[45,142],[42,140],[38,140],[34,132],[32,130],[34,132],[38,140],[42,140],[45,142]]},
+  {name:'INDONESIA',col:0x0099bb,pts:[[6,96],[4,100],[0,104],[-4,108],[-8,114],[-8,120],[-6,108],[-2,104],[2,100],[6,100],[6,96]]},
+  {name:'NEW ZEALAND',col:0x0099bb,pts:[[-34,172],[-36,174],[-38,176],[-40,176],[-42,174],[-44,172],[-46,168],[-44,166],[-42,168],[-40,170],[-38,174],[-36,174],[-34,172]]},
+  {name:'PHILIPPINES',col:0x0099bb,pts:[[18,122],[14,120],[10,118],[8,124],[10,126],[14,124],[18,122]]},
+  {name:'SRI LANKA',col:0x0099bb,pts:[[10,80],[8,80],[6,80],[8,82],[10,80]]},
+];
+
+// Draw continent fills (subtle) + bright outlines
+CONTINENTS.forEach(c=>{
+  const pts=c.pts.map(([la,lo])=>ll(la,lo,1.003));
+  if(pts.length>1)pts.push(pts[0]);
+  // Bright outline
+  addLine(pts,c.col,0.85,G.geography);
+  // Inner slightly lighter fill line
+  const pts2=c.pts.map(([la,lo])=>ll(la,lo,1.0015));
+  if(pts2.length>1)pts2.push(pts2[0]);
+  addLine(pts2,c.col,0.2,G.geography);
+});
+REGIONS.forEach(c=>{
+  const pts=c.pts.map(([la,lo])=>ll(la,lo,1.003));
+  if(pts.length>1)pts.push(pts[0]);
+  addLine(pts,0x0088aa,0.65,G.geography);
 });
 
-// Brighter continent highlight lines
-const highlightRegions = [
-  // Middle East highlight
-  [[37,36],[30,32],[24,38],[22,50],[24,58],[28,58],[32,56],[34,52],[36,44],[38,38],[37,36]],
+// Major rivers / water bodies as subtle lines
+const WATER=[
+  // Mediterranean
+  {pts:[[36,6],[36,10],[36,14],[36,18],[36,22],[36,26],[36,30],[36,34],[36,36]],col:0x003366,opa:0.4},
+  // Nile rough
+  {pts:[[30,31],[24,33],[12,32],[6,32],[4,32]],col:0x003a66,opa:0.35},
+  // Caspian
+  {pts:[[47,52],[44,50],[40,50],[38,52],[40,54],[44,54],[47,52]],col:0x003a66,opa:0.4},
   // Persian Gulf
-  [[30,48],[27,50],[24,52],[24,58],[28,58],[30,56],[30,50],[30,48]],
-];
-highlightRegions.forEach(coords => {
-  const pts = coords.map(([lat,lon]) => ll(lat,lon,1.003));
-  addLine(pts, 0x0088aa, 0.5, groups.geography);
-});
-
-// ── GRID lines ──
-for (let lat = -80; lat <= 80; lat += 20) {
-  const pts = [];
-  for (let lon = -180; lon <= 180; lon += 3) pts.push(ll(lat,lon,1.001));
-  addLine(pts, 0x0a2a3a, lat===0?0.7:0.35, groups.grid);
-}
-for (let lon = -180; lon < 180; lon += 20) {
-  const pts = [];
-  for (let lat = -88; lat <= 88; lat += 2) pts.push(ll(lat,lon,1.001));
-  addLine(pts, 0x0a2a3a, 0.35, groups.grid);
-}
-
-// ── STRIKE SITES ──
-const strikeSites = [
-  {lat:35.69,lon:51.39,name:'Tehran — IRGC HQ',info:{type:'Strike',time:'02:19Z',conf:'HIGH',bda:'Confirmed'}},
-  {lat:32.43,lon:53.69,name:'Isfahan — Nuclear',info:{type:'Strike',time:'02:07Z',conf:'HIGH',bda:'Confirmed'}},
-  {lat:33.72,lon:48.51,name:'Fordow — Enrichment',info:{type:'Strike',time:'02:51Z',conf:'HIGH',bda:'Confirmed'}},
-  {lat:33.73,lon:51.86,name:'Natanz — Facility',info:{type:'Strike',time:'02:51Z',conf:'HIGH',bda:'Partial'}},
-  {lat:36.30,lon:59.60,name:'Mashhad — Air Base',info:{type:'Strike',time:'03:22Z',conf:'MED',bda:'Unknown'}},
-  {lat:29.59,lon:52.58,name:'Shiraz — SAM Site',info:{type:'Strike',time:'03:22Z',conf:'HIGH',bda:'Confirmed'}},
-  {lat:38.08,lon:46.29,name:'Tabriz — Radar',info:{type:'Strike',time:'03:22Z',conf:'MED',bda:'Partial'}},
-];
-
-strikeSites.forEach(s => {
-  const pos = ll(s.lat,s.lon,1.01);
-  // Core dot
-  const dot = new THREE.Mesh(
-    new THREE.SphereGeometry(0.011,8,8),
-    new THREE.MeshBasicMaterial({color:0xff2233})
-  );
-  dot.position.copy(pos);
-  dot.userData = {type:'strike',...s};
-  groups.strikes.add(dot);
-  
-  // Ring
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(0.018,0.026,32),
-    new THREE.MeshBasicMaterial({color:0xff2233,transparent:true,opacity:0.8,side:THREE.DoubleSide})
-  );
-  ring.position.copy(pos);
-  ring.lookAt(new THREE.Vector3(0,0,0));
-  groups.strikes.add(ring);
-
-  // Outer pulse ring
-  const ring2 = new THREE.Mesh(
-    new THREE.RingGeometry(0.032,0.038,32),
-    new THREE.MeshBasicMaterial({color:0xff2233,transparent:true,opacity:0.4,side:THREE.DoubleSide})
-  );
-  ring2.position.copy(pos);
-  ring2.lookAt(new THREE.Vector3(0,0,0));
-  ring2.userData.pulse = true;
-  groups.strikes.add(ring2);
-});
-
-// ── MARITIME TRACKS ──
-const shipRoutes = [
-  // Strait of Hormuz main lane
-  [[26.5,57.0],[26.7,56.5],[26.9,56.0],[27.1,55.5],[27.2,55.0],[27.0,54.5],[26.8,54.0]],
-  // Persian Gulf
-  [[26.8,54.0],[26.0,53.0],[25.0,52.0],[24.5,51.5],[24.8,50.8],[25.2,50.5],[26.0,50.2],[26.5,50.4],[27.0,50.2]],
-  // Gulf of Oman
-  [[22.0,60.0],[23.0,59.0],[24.0,58.0],[25.0,57.5],[26.0,57.0],[26.5,57.0]],
+  {pts:[[30,48],[28,50],[26,52],[24,56],[24,58],[26,57],[27,56],[26.5,54],[26,52],[28,50],[30,48]],col:0x003a66,opa:0.45},
   // Red Sea
-  [[12.0,44.0],[14.0,43.0],[16.0,42.0],[18.0,41.0],[20.0,40.0],[22.0,38.0],[24.0,37.0],[26.0,36.0],[28.0,34.5],[29.0,34.0]],
+  {pts:[[30,33],[26,36],[22,38],[18,40],[14,43],[12,44]],col:0x003a66,opa:0.4},
+  // Black Sea
+  {pts:[[43,28],[42,32],[42,36],[43,40],[44,38],[44,34],[43,30],[43,28]],col:0x003a66,opa:0.4},
 ];
-
-shipRoutes.forEach(route => {
-  const pts = route.map(([lat,lon]) => ll(lat,lon,1.003));
-  addLine(pts, 0x0088cc, 0.7, groups.maritime);
+WATER.forEach(w=>{
+  const pts=w.pts.map(([la,lo])=>ll(la,lo,1.001));
+  addLine(pts,w.col,w.opa,G.geography);
 });
 
-// Ship dots
-const ships = [
-  {lat:26.9,lon:56.0},{lat:26.5,lon:54.0},{lat:24.8,lon:51.0},{lat:22.5,lon:59.5},
-  {lat:16.0,lon:42.0},{lat:20.0,lon:40.0},{lat:27.5,lon:50.0},{lat:25.5,lon:57.5},
+// ═══════════ STRIKES ═══════════
+const STRIKES=[
+  {lat:35.69,lon:51.39,name:'Tehran — IRGC HQ',time:'02:19Z',conf:'HIGH',bda:'Confirmed'},
+  {lat:32.43,lon:53.69,name:'Isfahan — Nuclear',time:'02:07Z',conf:'HIGH',bda:'Confirmed'},
+  {lat:33.73,lon:51.86,name:'Natanz — Enrichment',time:'02:51Z',conf:'HIGH',bda:'Partial'},
+  {lat:33.72,lon:48.51,name:'Fordow — Underground',time:'02:51Z',conf:'HIGH',bda:'Confirmed'},
+  {lat:36.30,lon:59.60,name:'Mashhad — Air Base',time:'03:22Z',conf:'MED',bda:'Unknown'},
+  {lat:29.59,lon:52.58,name:'Shiraz — SAM Site',time:'03:22Z',conf:'HIGH',bda:'Confirmed'},
+  {lat:38.08,lon:46.29,name:'Tabriz — Radar',time:'03:22Z',conf:'MED',bda:'Partial'},
 ];
-ships.forEach(s => {
-  const m = new THREE.Mesh(
-    new THREE.SphereGeometry(0.007,6,6),
-    new THREE.MeshBasicMaterial({color:0x00aacc})
-  );
-  m.position.copy(ll(s.lat,s.lon,1.008));
-  groups.maritime.add(m);
+STRIKES.forEach(s=>{
+  addDot(s.lat,s.lon,0.014,0xff1122,G.strikes,{type:'strike',...s});
+  addRing(s.lat,s.lon,0.02,0.028,0xff1122,0.9,G.strikes);
+  const pr=addRing(s.lat,s.lon,0.033,0.04,0xff1122,0.45,G.strikes);
+  pr.userData.pulse=true;
+  pr.userData.t=Math.random()*Math.PI*2;
 });
 
-// ── FLIGHT ARCS ──
-function flightArc(lat1,lon1,lat2,lon2,color,grp) {
-  const s = ll(lat1,lon1,1.005), e = ll(lat2,lon2,1.005);
-  const mid = s.clone().add(e).normalize().multiplyScalar(1.18);
-  const curve = new THREE.QuadraticBezierCurve3(s,mid,e);
-  const pts = curve.getPoints(60);
-  addLine(pts, color, 0.55, grp);
-  // Moving dot
-  const dot = new THREE.Mesh(
-    new THREE.SphereGeometry(0.009,6,6),
-    new THREE.MeshBasicMaterial({color})
-  );
-  dot.userData.arc = {pts, t: Math.random(), speed: 0.002 + Math.random()*0.003};
-  grp.add(dot);
+// ═══════════ MARITIME ═══════════
+const SROUTES=[
+  [[26.5,57],[26.8,56.5],[27,56],[27.2,55.5],[27,55],[26.8,54.5]],
+  [[26.8,54.5],[26,53],[25,52],[24.5,51.5],[24.8,50.8],[25.5,50.5],[26.5,50.2]],
+  [[22,60],[23,59],[24,58],[25.5,57.5],[26.3,57]],
+  [[12,44],[16,42],[20,40],[24,37],[28,34],[29.5,34]],
+  [[1,104],[5,100],[8,80],[12,66],[14,52],[16,44],[18,41],[20,40]],
+];
+SROUTES.forEach(r=>addLine(r.map(([a,b])=>ll(a,b,1.004)),0x0088bb,0.7,G.maritime));
+[[26.9,56,'VESSEL EN-4912'],[26.5,54,'MT CORAL SEA'],[24.8,51,'VLCC PIONEER'],[22.5,59.5,'LNG PERSEUS'],[16,42,'BW EAGLE'],[20,40,'CRUDE STAR'],[27.5,50,'MV ATLAS'],[25.5,57.5,'TANKER-009']].forEach(([a,b,n])=>{
+  addDot(a,b,0.009,0x00aacc,G.maritime,{type:'vessel',name:n,lat:a,lon:b});
+});
+
+// ═══════════ FLIGHT ARCS ═══════════
+function flightArc(lat1,lon1,lat2,lon2,col,grp){
+  const s=ll(lat1,lon1,1.005),e=ll(lat2,lon2,1.005);
+  const mid=s.clone().add(e).normalize().multiplyScalar(1.22);
+  const curve=new THREE.QuadraticBezierCurve3(s,mid,e);
+  const pts=curve.getPoints(70);
+  addLine(pts,col,0.65,grp);
+  const d=new THREE.Mesh(new THREE.SphereGeometry(0.011,8,8),new THREE.MeshBasicMaterial({color:col}));
+  d.userData={arc:{pts,t:Math.random(),speed:0.002+Math.random()*0.005}};
+  grp.add(d);
 }
+// Military (orange-red)
+[[51.5,-0.1,26,50.6],[32.1,34.9,26,50.6],[29,48,35.7,51.4],[34,36,33.7,48.5],[29.9,40,32.4,53.7],[36,37,32.4,53.7]].forEach(([a,b,c,d])=>flightArc(a,b,c,d,0xff5533,G.flights));
+// Commercial (blue)
+[[51.5,-0.1,25.2,55.3],[48.8,2.3,25.2,55.3],[40.6,-73.8,51.5,-0.1],[55.7,37.6,1.3,103.9],[35.7,139.7,1.3,103.9],[22.3,114.2,25.2,55.3],[1.3,103.9,25.2,55.3],[41,28.9,25.2,55.3],[30.1,31.4,25.2,55.3],[25.2,55.3,19.1,72.9],[51.5,-0.1,19.1,72.9],[40.6,-73.8,25.2,55.3],[52,13,25.2,55.3],[45.5,9,25.2,55.3]].forEach(([a,b,c,d])=>flightArc(a,b,c,d,0x0077cc,G.commercial));
 
-// Military flights
-[[51.5,-0.1,26.0,50.6],[32.1,34.9,26.0,50.6],[29.0,48.0,26.0,50.6],
- [36.0,37.0,35.7,51.4],[34.0,36.0,33.7,48.5],[29.9,40.0,32.4,53.7]
-].forEach(([a,b,c,d]) => flightArc(a,b,c,d,0xff6644,groups.flights));
-
-// Commercial
-[[51.5,-0.1,25.2,55.3],[48.8,2.3,25.2,55.3],[40.6,-73.8,51.5,-0.1],
- [55.7,37.6,1.3,103.9],[35.7,139.7,1.3,103.9],[22.3,114.2,25.2,55.3],
- [1.3,103.9,25.2,55.3],[41.0,28.9,25.2,55.3],[30.1,31.4,25.2,55.3],
- [25.2,55.3,19.1,72.9],[51.5,-0.1,19.1,72.9],[40.6,-73.8,25.2,55.3],
-].forEach(([a,b,c,d]) => flightArc(a,b,c,d,0x00aaff,groups.commercial));
-
-// ── GPS JAMMING ZONES ──
-const jamZones = [
-  {lat:32.0,lon:50.0,r:5},{lat:36.0,lon:44.0,r:4},{lat:33.5,lon:36.5,r:6},
-  {lat:31.9,lon:35.9,r:8},{lat:33.9,lon:35.5,r:5},{lat:29.9,lon:40.0,r:7},
-  {lat:26.5,lon:50.0,r:4},{lat:35.0,lon:56.0,r:3},{lat:37.0,lon:58.0,r:4},
-];
-jamZones.forEach(j => {
-  const pts = [];
-  for (let a = 0; a <= 360; a += 5) {
-    const rad = a*Math.PI/180;
-    pts.push(ll(j.lat+j.r*Math.sin(rad), j.lon+j.r*Math.cos(rad), 1.004));
-  }
-  addLine(pts, 0xffaa00, 0.65, groups.jamming);
-  // Fill
-  const fill = new THREE.Mesh(
-    new THREE.SphereGeometry(0.008,6,6),
-    new THREE.MeshBasicMaterial({color:0xffaa00})
-  );
-  fill.position.copy(ll(j.lat,j.lon,1.008));
-  groups.jamming.add(fill);
-});
-
-// ── AIRSPACE CLOSURES ──
-const closures = [
-  {lat:35.7,lon:51.4,r:8,color:0xff2233},  // Tehran FIR
-  {lat:33.3,lon:44.4,r:6,color:0xff4422},  // Baghdad FIR
-  {lat:33.9,lon:35.5,r:5,color:0xff8800},  // Beirut
-];
-closures.forEach(c => {
-  const pts = [];
-  for (let a = 0; a <= 360; a += 5) {
-    const rad = a*Math.PI/180;
-    pts.push(ll(c.lat+c.r*Math.sin(rad), c.lon+c.r*Math.cos(rad), 1.005));
-  }
-  addLine(pts, c.color, 0.55, groups.airspace);
-});
-
-// ── SATELLITE GROUND TRACKS ──
-const satTracks = [
-  {lat:35,lon:0,incl:98,color:0xcc44ff},
-  {lat:35,lon:60,incl:98,color:0x44aaff},
-];
-satTracks.forEach(s => {
-  const pts = [];
-  for (let t = -90; t <= 90; t += 2) {
-    pts.push(ll(s.lat*Math.cos(t*Math.PI/180), s.lon+t*2, 1.01));
-  }
-  addLine(pts, s.color, 0.45, groups.satellites);
-});
-
-// ── WEBCAM MARKERS ──
-const webcams = [
-  {lat:25.2,lon:55.3,name:'Dubai Marina',url:'https://www.youtube.com/watch?v=ydYDqZQpim8',status:'LIVE'},
-  {lat:26.5,lon:56.3,name:'Strait of Hormuz',url:'https://www.marinetraffic.com',status:'LIVE'},
-  {lat:32.1,lon:34.9,name:'Tel Aviv Port',url:'https://www.earthcam.com',status:'DELAYED'},
-  {lat:33.9,lon:35.5,name:'Beirut Harbour',url:'https://www.earthcam.com',status:'OFFLINE'},
-  {lat:41.0,lon:29.0,name:'Istanbul Bosphorus',url:'https://www.youtube.com/watch?v=gLfOGV1UMZA',status:'LIVE'},
-  {lat:30.1,lon:31.4,name:'Cairo Airport',url:'https://www.earthcam.com',status:'LIVE'},
-  {lat:29.4,lon:47.9,name:'Kuwait City',url:'https://www.earthcam.com',status:'LIVE'},
-];
-webcams.forEach(w => {
-  const m = new THREE.Mesh(
-    new THREE.SphereGeometry(0.013,8,8),
-    new THREE.MeshBasicMaterial({color: w.status==='LIVE'?0x00ff88:w.status==='DELAYED'?0xffaa00:0x666666})
-  );
-  m.position.copy(ll(w.lat,w.lon,1.012));
-  m.userData = {type:'webcam',...w};
-  groups.webcams.add(m);
-});
-
-// ── ROTATION & INTERACTION ──
-const target = {x:0.42,y:-0.92};
-let cur = {x:0.3,y:0.5};
-let drag = false, prev = {x:0,y:0}, autoRot = true;
-let zoom = 2.6;
-
-function getEvtPos(e) {
-  return e.touches ? {x:e.touches[0].clientX,y:e.touches[0].clientY} : {x:e.clientX,y:e.clientY};
-}
-
-wrap.addEventListener('mousedown', e => { drag=true; autoRot=false; prev=getEvtPos(e); });
-wrap.addEventListener('touchstart', e => { drag=true; autoRot=false; prev=getEvtPos(e); e.preventDefault(); }, {passive:false});
-window.addEventListener('mouseup', () => drag=false);
-window.addEventListener('touchend', () => drag=false);
-window.addEventListener('mousemove', e => {
-  if (!drag) return;
-  const p = getEvtPos(e);
-  cur.y += (p.x-prev.x)*0.005;
-  cur.x += (p.y-prev.y)*0.005;
-  cur.x = Math.max(-1.4,Math.min(1.4,cur.x));
-  prev = p;
-});
-window.addEventListener('touchmove', e => {
-  if (!drag) return;
-  const p = getEvtPos(e);
-  cur.y += (p.x-prev.x)*0.005;
-  cur.x += (p.y-prev.y)*0.005;
-  cur.x = Math.max(-1.4,Math.min(1.4,cur.x));
-  prev = p;
-  e.preventDefault();
-}, {passive:false});
-
-wrap.addEventListener('wheel', e => {
-  zoom += e.deltaY*0.001;
-  zoom = Math.max(1.4,Math.min(4.5,zoom));
-});
-
-// ── RAYCASTING FOR CLICK ──
-const raycaster = new THREE.Raycaster();
-const mouse = new THREE.Vector2();
-const popup = document.getElementById('popup');
-
-wrap.addEventListener('click', e => {
-  const rect = wrap.getBoundingClientRect();
-  mouse.x = ((e.clientX-rect.left)/rect.width)*2-1;
-  mouse.y = -((e.clientY-rect.top)/rect.height)*2+1;
-  raycaster.setFromCamera(mouse,camera);
-  
-  const allObjects = [];
-  [groups.strikes,groups.webcams,groups.maritime,groups.jamming].forEach(g => {
-    g.children.forEach(c => { if(c.userData.name||c.userData.type) allObjects.push(c); });
-  });
-  
-  const hits = raycaster.intersectObjects(allObjects);
-  if (hits.length > 0) {
-    const obj = hits[0].object;
-    const d = obj.userData;
-    if (d.type==='webcam') {
-      showPopup(e.clientX, e.clientY, d.name, [
-        ['Status',`<span style="color:${d.status==='LIVE'?'var(--accent3)':d.status==='DELAYED'?'var(--accent4)':'var(--text2)'}">${d.status}</span>`],
-        ['Type','Live Webcam'],
-        ['Action','<a href="'+d.url+'" target="_blank" style="color:var(--accent)">Open Stream ↗</a>'],
-      ]);
-    } else if (d.type==='strike') {
-      showPopup(e.clientX, e.clientY, d.name||'Strike Site', [
-        ['Time', d.info?.time||'--'],
-        ['Type', d.info?.type||'--'],
-        ['Confidence', d.info?.conf||'--'],
-        ['BDA', d.info?.bda||'--'],
-      ]);
+// ═══════════ GPS JAMMING ═══════════
+const JAMS=[{lat:32,lon:50,r:5},{lat:36,lon:44,r:4},{lat:33.5,lon:36.5,r:6},{lat:31.9,lon:35.9,r:8},{lat:33.9,lon:35.5,r:5},{lat:29.9,lon:40,r:7},{lat:26.5,lon:50,r:4},{lat:35,lon:56,r:3},{lat:37,lon:58,r:4}];
+JAMS.forEach(j=>{
+  // Dashed-style circle (segmented)
+  for(let seg=0;seg<12;seg++){
+    const a0=seg*30,a1=a0+20;
+    const pts=[];
+    for(let a=a0;a<=a1;a+=2){
+      const rad=a*Math.PI/180;
+      pts.push(ll(j.lat+j.r*Math.sin(rad),j.lon+j.r*Math.cos(rad),1.004));
     }
-  } else {
-    popup.style.display='none';
+    addLine(pts,0xffaa00,0.7,G.jamming);
+  }
+  addDot(j.lat,j.lon,0.008,0xffaa00,G.jamming,{type:'jam',name:`GPS Jam Zone`,lat:j.lat,lon:j.lon,r:j.r});
+});
+
+// ═══════════ AIRSPACE CLOSURES ═══════════
+const AIRSPACE=[
+  {lat:35.7,lon:51.4,r:9,col:0xff2200},{lat:33.3,lon:44.4,r:7,col:0xff4400},
+  {lat:33.9,lon:35.5,r:6,col:0xff7700},{lat:31.9,lon:35.9,r:5,col:0xff2200},
+];
+AIRSPACE.forEach(a=>{
+  const pts=[];
+  for(let ang=0;ang<=360;ang+=4)pts.push(ll(a.lat+a.r*Math.sin(ang*Math.PI/180),a.lon+a.r*Math.cos(ang*Math.PI/180),1.005));
+  addLine(pts,a.col,0.4,G.airspace);
+  // Inner
+  const pts2=[];
+  for(let ang=0;ang<=360;ang+=4)pts2.push(ll(a.lat+(a.r-1)*Math.sin(ang*Math.PI/180),a.lon+(a.r-1)*Math.cos(ang*Math.PI/180),1.005));
+  addLine(pts2,a.col,0.2,G.airspace);
+});
+
+// ═══════════ SATELLITE PASSES ═══════════
+[[35,0,0xcc44ff],[35,90,0x9922cc]].forEach(([lat,lonOff,col])=>{
+  const pts=[];
+  for(let t=-90;t<=90;t+=3)pts.push(ll(lat*Math.cos(t*Math.PI/180),lonOff+t*2,1.018));
+  addLine(pts,col,0.5,G.satellites);
+  // Sat dot
+  const sd=new THREE.Mesh(new THREE.SphereGeometry(0.012,8,8),new THREE.MeshBasicMaterial({color:col}));
+  sd.userData={satArc:{pts,t:Math.random(),speed:0.001}};
+  G.satellites.add(sd);
+});
+
+// ═══════════ WEBCAMS ═══════════
+const WEBCAMS=[
+  {lat:25.2,lon:55.3,name:'Dubai Marina',status:'LIVE',url:'https://www.youtube.com/watch?v=ydYDqZQpim8'},
+  {lat:26.5,lon:56.3,name:'Strait of Hormuz',status:'LIVE',url:'https://www.marinetraffic.com'},
+  {lat:41.0,lon:29.0,name:'Istanbul Bosphorus',status:'LIVE',url:'https://www.youtube.com/watch?v=gLfOGV1UMZA'},
+  {lat:30.1,lon:31.4,name:'Cairo Airport',status:'LIVE',url:'https://www.earthcam.com'},
+  {lat:32.1,lon:34.9,name:'Tel Aviv Port',status:'DELAYED',url:'https://www.earthcam.com'},
+  {lat:33.9,lon:35.5,name:'Beirut Harbour',status:'OFFLINE',url:''},
+  {lat:29.4,lon:47.9,name:'Kuwait City',status:'LIVE',url:'https://www.earthcam.com'},
+  {lat:24.7,lon:46.7,name:'Riyadh Overview',status:'LIVE',url:'https://www.earthcam.com'},
+];
+WEBCAMS.forEach(w=>{
+  const col=w.status==='LIVE'?0x00ff88:w.status==='DELAYED'?0xffaa00:0x445566;
+  addDot(w.lat,w.lon,0.013,col,G.webcams,{type:'webcam',...w});
+  // Ring around webcam
+  addRing(w.lat,w.lon,0.017,0.022,col,0.6,G.webcams);
+});
+
+// ═══════════ ROTATION ═══════════
+const targetRot={x:0.4,y:-0.9};
+let curRot={x:0.25,y:0.6};
+let drag=false,prev={x:0,y:0},autoRot=true;
+let zoom=2.7,targetZoom=2.7;
+let pinchDist=0;
+
+function getPos(e){return e.touches?{x:e.touches[0].clientX,y:e.touches[0].clientY}:{x:e.clientX,y:e.clientY};}
+wrap.addEventListener('mousedown',e=>{drag=true;autoRot=false;prev=getPos(e);closePopup();});
+wrap.addEventListener('touchstart',e=>{
+  if(e.touches.length===2){pinchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);}
+  else{drag=true;autoRot=false;prev=getPos(e);}
+  e.preventDefault();
+},{passive:false});
+window.addEventListener('mouseup',()=>drag=false);
+window.addEventListener('touchend',()=>{drag=false;pinchDist=0;});
+window.addEventListener('mousemove',e=>{
+  if(!drag)return;
+  const p=getPos(e);
+  curRot.y+=(p.x-prev.x)*0.005;
+  curRot.x+=(p.y-prev.y)*0.005;
+  curRot.x=Math.max(-1.4,Math.min(1.4,curRot.x));
+  prev=p;
+});
+window.addEventListener('touchmove',e=>{
+  if(e.touches.length===2&&pinchDist>0){
+    const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    targetZoom-=(d-pinchDist)*0.01;
+    targetZoom=Math.max(1.4,Math.min(5,targetZoom));
+    pinchDist=d;
+  }else if(drag){
+    const p=getPos(e);
+    curRot.y+=(p.x-prev.x)*0.005;
+    curRot.x+=(p.y-prev.y)*0.005;
+    curRot.x=Math.max(-1.4,Math.min(1.4,curRot.x));
+    prev=p;
+  }
+  e.preventDefault();
+},{passive:false});
+wrap.addEventListener('wheel',e=>{
+  targetZoom+=e.deltaY*0.002;
+  targetZoom=Math.max(1.4,Math.min(5,targetZoom));
+  e.preventDefault();
+},{passive:false});
+
+// ═══════════ RAYCASTING ═══════════
+const raycaster=new THREE.Raycaster();
+raycaster.params.Line={threshold:0.02};
+const mouse=new THREE.Vector2();
+const popup=document.getElementById('popup');
+
+function closePopup(){popup.style.display='none';}
+
+wrap.addEventListener('click',e=>{
+  const rect=wrap.getBoundingClientRect();
+  mouse.x=((e.clientX-rect.left)/rect.width)*2-1;
+  mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(mouse,camera);
+  const clickable=[];
+  [G.strikes,G.webcams,G.maritime,G.jamming].forEach(g=>{
+    g.children.forEach(c=>{if(c.userData&&(c.userData.type||c.userData.name))clickable.push(c);});
+  });
+  const hits=raycaster.intersectObjects(clickable);
+  if(hits.length){
+    const d=hits[0].object.userData;
+    const rect2=wrap.getBoundingClientRect();
+    let px=e.clientX-rect2.left+14,py=e.clientY-rect2.top+14;
+    if(px+220>rect2.width)px=e.clientX-rect2.left-224;
+    if(py+140>rect2.height)py=e.clientY-rect2.top-144;
+    if(d.type==='strike'){
+      showPopup(d.name,[['Time',d.time],['Type','Strike / BDA'],['Confidence',d.conf],['BDA Status',d.bda],['Coords',`${d.lat.toFixed(2)}°N ${d.lon.toFixed(2)}°E`]],px,py);
+    }else if(d.type==='webcam'){
+      const link=d.url?`<a class="plink" href="${d.url}" target="_blank">Open Stream ↗</a>`:'OFFLINE';
+      showPopup(d.name,[['Status',`<span style="color:${d.status==='LIVE'?'var(--a3)':d.status==='DELAYED'?'var(--a4)':'#666'}">${d.status}</span>`],['Type','Live Webcam'],['Stream',link]],px,py);
+    }else if(d.type==='vessel'){
+      showPopup(d.name,[['Type','AIS Vessel'],['Coords',`${d.lat.toFixed(1)}°N ${d.lon.toFixed(1)}°E`],['Status','TRACKING']],px,py);
+    }else if(d.type==='jam'){
+      showPopup('GPS Jamming Zone',[['Coords',`${d.lat.toFixed(1)}°N ${d.lon.toFixed(1)}°E`],['Radius',`~${d.r*111}km`],['Type','GPS/GNSS Interference'],['Source','GPSJAM.ORG']],px,py);
+    }
+  }else{
+    closePopup();
   }
 });
 
-function showPopup(x,y,title,rows) {
-  const rect = wrap.getBoundingClientRect();
-  document.getElementById('pop-title').textContent = title;
-  document.getElementById('pop-body').innerHTML = rows.map(([k,v]) =>
-    `<div class="pop-row"><span class="pop-key">${k}</span><span class="pop-val">${v}</span></div>`
-  ).join('');
-  popup.style.display = 'block';
-  let px = x-rect.left+12, py = y-rect.top+12;
-  if (px+200 > rect.width) px = x-rect.left-212;
-  if (py+120 > rect.height) py = y-rect.top-124;
-  popup.style.left = px+'px';
-  popup.style.top = py+'px';
+function showPopup(title,rows,x,y){
+  document.getElementById('pt').textContent=title;
+  document.getElementById('pb').innerHTML=rows.map(([k,v])=>`<div class="pr2"><span class="pk">${k}</span><span class="pv">${v}</span></div>`).join('');
+  popup.style.left=x+'px';popup.style.top=y+'px';popup.style.display='block';
 }
 
-// ── RESIZE ──
-function resize() {
-  const w=wrap.clientWidth, h=wrap.clientHeight;
+// ═══════════ CSS LABELS on globe ═══════════
+const labelsDiv=document.getElementById('labels');
+const LABELS=[
+  {lat:40,lon:-98,text:'NORTH AMERICA',cls:'region'},{lat:-15,lon:-55,text:'SOUTH AMERICA',cls:'region'},
+  {lat:54,lon:15,text:'EUROPE',cls:'region'},{lat:5,lon:20,text:'AFRICA',cls:'region'},
+  {lat:45,lon:80,text:'ASIA',cls:'region'},{lat:-25,lon:135,text:'AUSTRALIA',cls:'region'},
+  {lat:65,lon:-40,text:'GREENLAND',cls:'region'},
+  {lat:35.7,lon:51.4,text:'TEHRAN',cls:''},{lat:32.4,lon:53.7,text:'ISFAHAN',cls:''},
+  {lat:26.5,lon:56.3,text:'STRAIT OF HORMUZ',cls:''},{lat:24,lon:53,text:'PERSIAN GULF',cls:'ocean'},
+  {lat:22,lon:38,text:'RED SEA',cls:'ocean'},{lat:36,lon:18,text:'MEDITERRANEAN',cls:'ocean'},
+  {lat:43,lon:35,text:'BLACK SEA',cls:'ocean'},{lat:41,lon:51,text:'CASPIAN',cls:'ocean'},
+  {lat:25.2,lon:55.3,text:'DUBAI',cls:''},{lat:30.1,lon:31.4,text:'CAIRO',cls:''},
+  {lat:33.9,lon:35.5,text:'BEIRUT',cls:''},{lat:41,lon:29,text:'ISTANBUL',cls:''},
+  {lat:31.9,lon:35.9,text:'JERUSALEM',cls:''},{lat:33.3,lon:44.4,text:'BAGHDAD',cls:''},
+];
+
+function project3Dto2D(vec3){
+  // Apply current rotation to get world position
+  const euler=new THREE.Euler(curRot.x,curRot.y,0,'XY');
+  const quat=new THREE.Quaternion().setFromEuler(euler);
+  const rotated=vec3.clone().applyQuaternion(quat);
+  // Project to screen
+  const projected=rotated.clone().project(camera);
+  const rect=wrap.getBoundingClientRect();
+  return {
+    x:(projected.x+1)/2*rect.width,
+    y:(-projected.y+1)/2*rect.height,
+    visible:rotated.z<0  // z<0 means facing camera (inverted globe)
+  };
+}
+
+// Build label elements
+const labelEls=LABELS.map(lb=>{
+  const el=document.createElement('div');
+  el.className='glabel'+(lb.cls?' '+lb.cls:'');
+  el.textContent=lb.text;
+  labelsDiv.appendChild(el);
+  return {el,vec:ll(lb.lat,lb.lon,1.05),lb};
+});
+
+function updateLabels(){
+  labelEls.forEach(({el,vec})=>{
+    const p=project3Dto2D(vec);
+    if(p.visible&&state.geography){
+      el.style.display='block';
+      el.style.left=p.x+'px';
+      el.style.top=p.y+'px';
+    }else{
+      el.style.display='none';
+    }
+  });
+}
+
+// ═══════════ RESIZE ═══════════
+function resize(){
+  const w=wrap.clientWidth,h=wrap.clientHeight;
   renderer.setSize(w,h);
   camera.aspect=w/h;
   camera.updateProjectionMatrix();
@@ -972,133 +708,125 @@ function resize() {
 resize();
 window.addEventListener('resize',resize);
 
-// ── ANIMATE ──
+// ═══════════ ANIMATE ═══════════
 let tick=0;
-function animate() {
+function animate(){
   requestAnimationFrame(animate);
   tick++;
-  
-  if (autoRot) {
-    cur.x += (target.x-cur.x)*0.012;
-    cur.y += (target.y-cur.y)*0.012;
+  if(autoRot){
+    curRot.x+=(targetRot.x-curRot.x)*0.01;
+    curRot.y+=(targetRot.y-curRot.y)*0.01;
   }
-  
-  camera.position.z += (zoom-camera.position.z)*0.08;
-  
-  // Rotate all groups together
-  const allGroups = Object.values(groups);
-  allGroups.forEach(g => { g.rotation.y=cur.y; g.rotation.x=cur.x; });
-  // Also rotate earth
-  scene.children[0].rotation.y=cur.y;
-  scene.children[0].rotation.x=cur.x;
-  
-  // Pulse strike rings
-  groups.strikes.children.forEach(c => {
-    if (c.userData.pulse) {
-      const sc = 0.9 + 0.3*Math.sin(tick*0.05);
-      c.scale.setScalar(sc);
-      c.material.opacity = 0.2+0.3*Math.sin(tick*0.05);
-    }
-  });
-  
-  // Animate flight dots along arcs
-  [groups.flights,groups.commercial].forEach(g => {
-    g.children.forEach(c => {
-      if (c.userData.arc) {
-        const a = c.userData.arc;
-        a.t = (a.t+a.speed)%1;
-        const idx = Math.floor(a.t*(a.pts.length-1));
-        c.position.copy(a.pts[idx]);
-        c.rotation.y=cur.y; c.rotation.x=cur.x;
+  zoom+=(targetZoom-zoom)*0.1;
+  camera.position.z=zoom;
+
+  // Rotate all objects
+  const rot=new THREE.Euler(curRot.x,curRot.y,0,'XY');
+  const quat=new THREE.Quaternion().setFromEuler(rot);
+  earthMesh.setRotationFromQuaternion(quat);
+  // rotate atmosphere
+  scene.children.forEach(c=>{if(c!==earthMesh&&!(c instanceof THREE.Group)&&!(c instanceof THREE.AmbientLight)&&!(c instanceof THREE.DirectionalLight))c.setRotationFromQuaternion(quat);});
+  Object.values(G).forEach(g=>g.setRotationFromQuaternion(quat));
+
+  // Pulse strike outer rings
+  Object.values(G).forEach(g=>{
+    g.children.forEach(c=>{
+      if(c.userData.pulse){
+        c.userData.t=(c.userData.t||0)+0.04;
+        const sc=1+0.35*Math.sin(c.userData.t);
+        c.scale.setScalar(sc);
+        c.material.opacity=0.15+0.35*Math.abs(Math.sin(c.userData.t));
+      }
+      // Animate flight/satellite arcs
+      if(c.userData.arc){
+        const a=c.userData.arc;
+        a.t=(a.t+a.speed)%1;
+        const idx=Math.floor(a.t*a.pts.length);
+        if(a.pts[idx])c.position.copy(a.pts[idx]);
+        c.setRotationFromQuaternion(quat);
+      }
+      if(c.userData.satArc){
+        const a=c.userData.satArc;
+        a.t=(a.t+a.speed)%1;
+        const idx=Math.floor(a.t*a.pts.length);
+        if(a.pts[idx])c.position.copy(a.pts[idx]);
+        c.setRotationFromQuaternion(quat);
       }
     });
   });
-  
+
+  updateLabels();
   renderer.render(scene,camera);
 }
 animate();
 
-// ═══════════════════════════════════════════
-// LAYER TOGGLE
-// ═══════════════════════════════════════════
-function toggleLayer(name) {
-  layerState[name] = !layerState[name];
-  const tog = document.getElementById('tog-'+name);
-  if (layerState[name]) {
-    tog.classList.add('on');
-    if (groups[name]) groups[name].visible = true;
-    if (name==='grid') document.getElementById('grid-overlay').style.display='block';
-  } else {
-    tog.classList.remove('on');
-    if (groups[name]) groups[name].visible = false;
-    if (name==='grid') document.getElementById('grid-overlay').style.display='none';
+// ═══════════ TOGGLE LAYERS ═══════════
+function TL(name){
+  state[name]=!state[name];
+  const tog=document.getElementById('tog-'+name);
+  tog.classList.toggle('on',state[name]);
+  if(G[name])G[name].visible=state[name];
+  // Geography also controls labels
+  if(name==='geography'){
+    labelsDiv.style.display=state[name]?'block':'none';
   }
 }
 
-// ═══════════════════════════════════════════
-// TIMELINE
-// ═══════════════════════════════════════════
-const tlEvents = [
-  {t:'01:14Z',c:'b',txt:'<b>Airspace closure</b> — OIIX Tehran FIR. 340+ flights diverted.'},
-  {t:'01:31Z',c:'o',txt:'<b>GPS jamming</b> detected — 9 zones active. ADS-B spoofing begins.'},
-  {t:'02:07Z',c:'r',txt:'<b>STRIKE 1–3</b> Isfahan nuclear sites. Thermal signatures detected.'},
-  {t:'02:19Z',c:'r',txt:'<b>STRIKE 4–7</b> Tehran — IRGC HQ. Air defense response observed.'},
-  {t:'02:34Z',c:'b',txt:'<b>AIS dark</b> — 12 vessels go silent in Strait of Hormuz.'},
-  {t:'02:51Z',c:'r',txt:'<b>STRIKE 8–12</b> Natanz, Fordow. Major thermal events confirmed.'},
-  {t:'03:08Z',c:'o',txt:'<b>Internet disruption</b> — Iran AS12880 drops 78% capacity.'},
-  {t:'03:22Z',c:'r',txt:'<b>STRIKE 13–18</b> Shiraz, Mashhad, Tabriz. S-300 emissions cease.'},
-  {t:'03:47Z',c:'g',txt:'<b>Satellite pass</b> — Maxar WV-3 captures BDA at 30cm GSD.'},
-  {t:'04:15Z',c:'b',txt:'<b>Flight resumption</b> — Qatar, UAE corridors partially reopened.'},
+// ═══════════ TIMELINE ═══════════
+const TLdata=[
+  {t:'01:14Z',c:'b',tx:'<b>Airspace closure</b> — OIIX Tehran FIR. 340+ flights diverted.'},
+  {t:'01:31Z',c:'o',tx:'<b>GPS jamming</b> — 9 zones active. ADS-B spoofing begins.'},
+  {t:'02:07Z',c:'r',tx:'<b>STRIKE 1–3</b> Isfahan nuclear. Thermal signatures confirmed.'},
+  {t:'02:19Z',c:'r',tx:'<b>STRIKE 4–7</b> Tehran IRGC HQ. Air defense response observed.'},
+  {t:'02:34Z',c:'b',tx:'<b>AIS dark</b> — 12 vessels silent in Strait of Hormuz.'},
+  {t:'02:51Z',c:'r',tx:'<b>STRIKE 8–12</b> Natanz, Fordow. Major thermal events.'},
+  {t:'03:08Z',c:'o',tx:'<b>Internet disruption</b> — Iran AS12880 drops 78%.'},
+  {t:'03:22Z',c:'r',tx:'<b>STRIKE 13–18</b> Shiraz, Mashhad, Tabriz. S-300 offline.'},
+  {t:'03:47Z',c:'g',tx:'<b>Satellite pass</b> — Maxar WV-3 BDA capture complete.'},
+  {t:'04:15Z',c:'b',tx:'<b>Flights resume</b> — Qatar, UAE corridors partial reopen.'},
 ];
-const tl = document.getElementById('timeline');
-tlEvents.forEach(e => {
-  const d = document.createElement('div');
-  d.className='tl-item';
-  d.innerHTML=`<div class="tl-t">${e.t}</div><div class="tl-bar ${e.c}"></div><div class="tl-txt">${e.txt}</div>`;
-  tl.appendChild(d);
+const tlDiv=document.getElementById('tl');
+TLdata.forEach(e=>{
+  const d=document.createElement('div');
+  d.className='ti';
+  d.innerHTML=`<div class="tt">${e.t}</div><div class="tb ${e.c}"></div><div class="tx">${e.tx}</div>`;
+  tlDiv.appendChild(d);
 });
 
-// ═══════════════════════════════════════════
-// ALERT FEED
-// ═══════════════════════════════════════════
-const alertData = [
+// ═══════════ ALERT FEED ═══════════
+const ALERTS=[
   {cls:'s',lbl:'STRIKE',txt:'Thermal anomaly 32.4°N 53.7°E — Isfahan confirmation'},
-  {cls:'j',lbl:'GPS JAM',txt:'Zone expanded +42km radius from 33.2°N 48.1°E'},
+  {cls:'j',lbl:'GPS JAM',txt:'Zone expanded +42km radius 33.2°N 48.1°E'},
   {cls:'m',lbl:'AIS DARK',txt:'VLCC Fortune Star (IMO 9481123) transponder offline'},
   {cls:'a',lbl:'AIRSPACE',txt:'NOTAM A2847/25 — OIIX FL000-UNL until further notice'},
-  {cls:'s',lbl:'STRIKE',txt:'Secondary explosion — Natanz centrifuge hall coords'},
-  {cls:'m',lbl:'MARITIME',txt:'Tanker traffic Hormuz ↓41% vs 24hr baseline average'},
-  {cls:'j',lbl:'GPS JAM',txt:'Aircraft spoofed — Tehran reported as location'},
+  {cls:'s',lbl:'STRIKE',txt:'Secondary explosion — Natanz centrifuge hall confirmed'},
+  {cls:'m',lbl:'MARITIME',txt:'Tanker traffic Hormuz ↓41% vs 24hr baseline'},
+  {cls:'j',lbl:'GPS JAM',txt:'Aircraft spoofed — Tehran reported as nav position'},
   {cls:'a',lbl:'DIVERT',txt:'QR412 Doha→London rerouted via Tbilisi corridor'},
-  {cls:'w',lbl:'WEBCAM',txt:'Dubai Marina cam — smoke visible on eastern horizon'},
-  {cls:'m',lbl:'VESSEL',txt:'BW Coral — speed anomaly, possible course change'},
-  {cls:'s',lbl:'ELINT',txt:'S-300 radar emissions ceased 03:24Z all sites'},
-  {cls:'a',lbl:'SIGINT',txt:'HF comms spike detected — Iranian armed forces nets'},
+  {cls:'w',lbl:'WEBCAM',txt:'Dubai Marina — smoke visible eastern horizon'},
+  {cls:'s',lbl:'ELINT',txt:'S-300 radar emissions ceased 03:24Z all Iranian sites'},
 ];
-const feed = document.getElementById('alert-feed');
-let aIdx = 0;
-function pushAlert() {
-  const a = alertData[aIdx++%alertData.length];
-  const now = new Date();
-  const ts = [now.getUTCHours(),now.getUTCMinutes(),now.getUTCSeconds()].map(x=>String(x).padStart(2,'0')).join(':')+' UTC';
-  const div = document.createElement('div');
-  div.className='alert-item flash';
-  div.innerHTML=`<div><span class="atag ${a.cls}">${a.lbl}</span></div><div>${a.txt}</div><div class="alert-time">${ts}</div>`;
+const feed=document.getElementById('afeed');
+let aIdx=0;
+function pushAlert(){
+  const a=ALERTS[aIdx++%ALERTS.length];
+  const now=new Date();
+  const ts=[now.getUTCHours(),now.getUTCMinutes(),now.getUTCSeconds()].map(x=>String(x).padStart(2,'0')).join(':')+' UTC';
+  const div=document.createElement('div');
+  div.className='ai flash';
+  div.innerHTML=`<div><span class="at ${a.cls}">${a.lbl}</span></div><div>${a.txt}</div><div class="atime">${ts}</div>`;
   feed.insertBefore(div,feed.firstChild);
-  if(feed.children.length>10) feed.removeChild(feed.lastChild);
+  if(feed.children.length>10)feed.removeChild(feed.lastChild);
 }
-for(let i=0;i<6;i++) pushAlert();
-setInterval(pushAlert,5000);
+for(let i=0;i<6;i++)pushAlert();
+setInterval(pushAlert,5500);
 
-// ═══════════════════════════════════════════
-// LIVE COUNTER UPDATES
-// ═══════════════════════════════════════════
+// Live counter updates
 setInterval(()=>{
-  document.getElementById('lc-flights').textContent = Math.floor(230+Math.random()*30);
-  document.getElementById('lc-commercial').textContent = (2550+Math.floor(Math.random()*80)).toLocaleString();
-  document.getElementById('sv-ships').textContent = Math.floor(140+Math.random()*15);
-}, 7000);
-
+  document.getElementById('lc-m').textContent=Math.floor(140+Math.random()*15);
+  document.getElementById('lc-f').textContent=Math.floor(230+Math.random()*30);
+  document.getElementById('lc-c').textContent=(2540+Math.floor(Math.random()*80)).toLocaleString();
+},8000);
 </script>
 
 </body>
