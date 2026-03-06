@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WORLDVIEW — Geospatial Command Center</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap');
+
+  :root {
+    --bg: #020508;
+    --panel: #040c14;
+    --border: #0a2a3a;
+    --accent: #00d4ff;
+    --accent2: #ff4444;
+    --accent3: #00ff88;
+    --accent4: #ffaa00;
+    --text: #a8d8ea;
+    --dim: #2a4a5a;
+    --glow: 0 0 20px rgba(0,212,255,0.4);
+    --glow-red: 0 0 20px rgba(255,68,68,0.5);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    height: 52px;
+    background: linear-gradient(180deg, #020c18 0%, #020508 100%);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    z-index: 100;
+  }
+
+  #logo {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 20px;
+    letter-spacing: 6px;
+    color: var(--accent);
+    text-shadow: var(--glow);
+  }
+  #logo span { color: #fff; }
+
+  #status-bar {
+    display: flex;
+    gap: 24px;
+    font-size: 11px;
+    color: var(--dim);
+  }
+  .status-item { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .dot.live { background: var(--accent3); box-shadow: 0 0 8px var(--accent3); animation: pulse 1.5s infinite; }
+  .dot.warn { background: var(--accent4); box-shadow: 0 0 8px var(--accent4); }
+  .dot.red  { background: var(--accent2); box-shadow: 0 0 8px var(--accent2); animation: pulse 0.8s infinite; }
+
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+
+  #clock {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+
+  #main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  #left-panel {
+    width: 260px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .panel-section {
+    border-bottom: 1px solid var(--border);
+    padding: 14px;
+  }
+  .panel-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--dim);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+
+  .layer-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 0;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(10,42,58,0.5);
+  }
+  .layer-toggle:last-child { border-bottom: none; }
+  .layer-left { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+  .layer-icon { font-size: 14px; }
+  .layer-count { font-size: 10px; color: var(--dim); }
+
+  .toggle-switch {
+    width: 32px; height: 16px;
+    background: var(--border);
+    border-radius: 8px;
+    position: relative;
+    transition: background 0.2s;
+  }
+  .toggle-switch.on { background: var(--accent); box-shadow: 0 0 10px rgba(0,212,255,0.4); }
+  .toggle-switch::after {
+    content: '';
+    position: absolute;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    top: 2px; left: 2px;
+    transition: left 0.2s;
+  }
+  .toggle-switch.on::after { left: 18px; }
+
+  .alert-item {
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(10,42,58,0.5);
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .alert-item:last-child { border-bottom: none; }
+  .alert-time { color: var(--dim); font-size: 10px; }
+  .alert-type { font-size: 9px; letter-spacing: 2px; padding: 1px 5px; border-radius: 2px; display: inline-block; margin-bottom: 3px; }
+  .alert-type.strike { background: rgba(255,68,68,0.2); color: var(--accent2); border: 1px solid rgba(255,68,68,0.3); }
+  .alert-type.jam { background: rgba(255,170,0,0.15); color: var(--accent4); border: 1px solid rgba(255,170,0,0.3); }
+  .alert-type.maritime { background: rgba(0,212,255,0.1); color: var(--accent); border: 1px solid rgba(0,212,255,0.2); }
+  .alert-type.air { background: rgba(0,255,136,0.1); color: var(--accent3); border: 1px solid rgba(0,255,136,0.2); }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat-box {
+    background: rgba(0,212,255,0.04);
+    border: 1px solid var(--border);
+    padding: 10px 8px;
+    border-radius: 3px;
+    text-align: center;
+  }
+  .stat-val { font-family: 'Orbitron', sans-serif; font-size: 18px; color: var(--accent); }
+  .stat-val.red { color: var(--accent2); }
+  .stat-val.green { color: var(--accent3); }
+  .stat-val.orange { color: var(--accent4); }
+  .stat-label { font-size: 9px; color: var(--dim); letter-spacing: 1px; margin-top: 3px; }
+
+  #globe-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(ellipse at center, #020d1a 0%, #020508 70%);
+  }
+
+  #globe-canvas { display: block; width: 100%; height: 100%; }
+
+  #globe-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(0,212,255,0.02) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(0,212,255,0.02) 40px);
+  }
+
+  .corner {
+    position: absolute;
+    width: 40px; height: 40px;
+    pointer-events: none;
+  }
+  .corner.tl { top: 16px; left: 16px; border-top: 2px solid var(--accent); border-left: 2px solid var(--accent); }
+  .corner.tr { top: 16px; right: 16px; border-top: 2px solid var(--accent); border-right: 2px solid var(--accent); }
+  .corner.bl { bottom: 16px; left: 16px; border-bottom: 2px solid var(--accent); border-left: 2px solid var(--accent); }
+  .corner.br { bottom: 16px; right: 16px; border-bottom: 2px solid var(--accent); border-right: 2px solid var(--accent); }
+
+  #crosshair {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    opacity: 0.15;
+  }
+  #crosshair::before, #crosshair::after {
+    content: '';
+    position: absolute;
+    background: var(--accent);
+  }
+  #crosshair::before { width: 1px; height: 60px; top: -30px; left: 0; }
+  #crosshair::after { width: 60px; height: 1px; left: -30px; top: 0; }
+
+  .map-marker {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .marker-ring {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid;
+    position: relative;
+    animation: markerPulse 2s infinite;
+  }
+  .marker-ring.strike-m { border-color: var(--accent2); box-shadow: 0 0 12px rgba(255,68,68,0.6); }
+  .marker-ring.ship-m { border-color: var(--accent); box-shadow: 0 0 10px rgba(0,212,255,0.5); }
+  .marker-ring.jam-m { border-color: var(--accent4); box-shadow: 0 0 10px rgba(255,170,0,0.5); }
+  .marker-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .strike-m .marker-dot { background: var(--accent2); }
+  .ship-m .marker-dot { background: var(--accent); }
+  .jam-m .marker-dot { background: var(--accent4); }
+
+  @keyframes markerPulse {
+    0%,100% { transform: scale(1); opacity:1; }
+    50% { transform: scale(1.4); opacity:0.6; }
+  }
+
+  #right-panel {
+    width: 240px;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .timeline-item {
+    display: flex;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(10,42,58,0.5);
+    font-size: 11px;
+  }
+  .timeline-item:last-child { border-bottom: none; }
+  .tl-time { color: var(--accent); font-size: 10px; min-width: 42px; padding-top: 2px; }
+  .tl-text { color: var(--text); line-height: 1.4; }
+  .tl-text b { color: #fff; }
+  .tl-bar {
+    width: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    min-height: 20px;
+    flex-shrink: 0;
+  }
+  .tl-bar.red { background: var(--accent2); box-shadow: 0 0 6px rgba(255,68,68,0.5); }
+  .tl-bar.blue { background: var(--accent); }
+  .tl-bar.orange { background: var(--accent4); }
+  .tl-bar.green { background: var(--accent3); }
+
+  .sat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    font-size: 11px;
+    border-bottom: 1px solid rgba(10,42,58,0.4);
+  }
+  .sat-item:last-child { border-bottom: none; }
+  .sat-name { color: #fff; }
+  .sat-status { font-size: 10px; padding: 2px 6px; border-radius: 2px; }
+  .sat-status.active { background: rgba(0,255,136,0.1); color: var(--accent3); border: 1px solid rgba(0,255,136,0.3); }
+  .sat-status.pass { background: rgba(0,212,255,0.1); color: var(--accent); border: 1px solid rgba(0,212,255,0.2); }
+  .sat-status.sched { background: rgba(42,74,90,0.5); color: var(--dim); border: 1px solid var(--border); }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+  }
+  .progress-fill.blue { background: linear-gradient(90deg, var(--accent), #0088aa); }
+  .progress-fill.red { background: linear-gradient(90deg, var(--accent2), #aa2222); }
+  .progress-fill.green { background: linear-gradient(90deg, var(--accent3), #008844); }
+
+  #bottom-bar {
+    height: 36px;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 20px;
+    font-size: 10px;
+    color: var(--dim);
+    flex-shrink: 0;
+    letter-spacing: 1px;
+  }
+  #bottom-bar span { color: var(--accent); }
+  .sep { color: var(--border); }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--panel); }
+  ::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 2px; }
+
+  #scanline {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(180deg, transparent, rgba(0,212,255,0.08), transparent);
+    animation: scan 6s linear infinite;
+    pointer-events: none;
+    z-index: 5;
+  }
+  @keyframes scan { 0% { top: 0%; } 100% { top: 100%; } }
+
+  .region-label {
+    position: absolute;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: rgba(0,212,255,0.4);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  #coords {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: rgba(0,212,255,0.5);
+    letter-spacing: 2px;
+    pointer-events: none;
+  }
+
+  @keyframes flashIn {
+    0% { background: rgba(255,68,68,0.2); }
+    100% { background: transparent; }
+  }
+  .flash { animation: flashIn 1s ease; }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div id="logo">WORLD<span>VIEW</span></div>
+  <div id="status-bar">
+    <div class="status-item"><div class="dot live"></div>OSINT LIVE</div>
+    <div class="status-item"><div class="dot red"></div>ACTIVE CONFLICT ZONE</div>
+    <div class="status-item"><div class="dot warn"></div>GPS JAM DETECTED</div>
+    <div class="status-item"><div class="dot live"></div>147 VESSELS TRACKED</div>
+    <div class="status-item"><div class="dot live"></div>2,841 FLIGHTS</div>
+  </div>
+  <div id="clock">--:--:-- UTC</div>
+</div>
+
+<div id="main">
+  <div id="left-panel">
+    <div class="panel-section">
+      <div class="panel-title">▸ DATA LAYERS</div>
+      <div class="layer-toggle" onclick="toggleLayer(this,'flights')">
+        <div class="layer-left"><span class="layer-icon">✈</span><span>Military Flights</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span class="layer-count" id="cnt-flights">247</span><div class="toggle-switch on" id="sw-flights"></div></div>
+      </div>
+      <div class="layer-toggle" onclick="toggleLayer(this,'commercial')">
+        <div class="layer-left"><span class="layer-icon">🛩</span><span>Commercial ADS-B</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span class="layer-count" id="cnt-commercial">2,594</span><div class="toggle-switch on" id="sw-commercial"></div></div>
+      </div>
+      <div class="layer-toggle" onclick="toggleLayer(this,'maritime')">
+        <div class="layer-left"><span class="layer-icon">⛵</span><span>Maritime AIS</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span class="layer-count" id="cnt-maritime">147</span><div class="toggle-switch on" id="sw-maritime"></div></div>
+      </div>
+      <div class="layer-toggle" onclick="toggleLayer(this,'jamming')">
+        <div class="layer-left"><span class="layer-icon">📡</span><span>GPS Jamming</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span class="layer-count" id="cnt-jamming">9 zones</span><div class="toggle-switch on" id="sw-jamming"></div></div>
+      </div>
+      <div class="layer-toggle" onclick="toggleLayer(this,'satellites')">
+        <div class="layer-left"><span class="layer-icon">🛰</span><span>Sat Passes</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span class="layer-count" id="cnt-satellites">5 active</span><div class="toggle-switch on" id="sw-satellites"></div></div>
+      </div>
+      <div class="layer-toggle" onclick="toggleLayer(this,'strikes')">
+        <div class="layer-left"><span class="layer-icon">💥</span><span>Strike Events</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span class="layer-count" id="cnt-strikes">18</span><div class="toggle-switch on" id="sw-strikes"></div></div>
+      </div>
+      <div class="layer-toggle" onclick="toggleLayer(this,'airspace')">
+        <div class="layer-left"><span class="layer-icon">🚫</span><span>Airspace Closures</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span class="layer-count" id="cnt-airspace">9 FIRs</span><div class="toggle-switch on" id="sw-airspace"></div></div>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title">▸ LIVE STATS</div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-val red" id="stat-strikes">18</div><div class="stat-label">STRIKES</div></div>
+        <div class="stat-box"><div class="stat-val orange" id="stat-jam">9</div><div class="stat-label">JAM ZONES</div></div>
+        <div class="stat-box"><div class="stat-val" id="stat-ships">147</div><div class="stat-label">VESSELS</div></div>
+        <div class="stat-box"><div class="stat-val green" id="stat-sats">5</div><div class="stat-label">SAT PASSES</div></div>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title">▸ ALERT FEED</div>
+      <div id="alert-feed"></div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title">▸ INTERNET DISRUPTION</div>
+      <div style="font-size:11px;margin-bottom:8px">Iran AS12880 <span style="color:var(--accent2)">↓ 78%</span></div>
+      <div class="progress-bar"><div class="progress-fill red" style="width:78%"></div></div>
+      <div style="font-size:11px;margin-bottom:8px;margin-top:10px">Iraq Bandwidth <span style="color:var(--accent4)">↓ 34%</span></div>
+      <div class="progress-bar"><div class="progress-fill red" style="width:34%"></div></div>
+      <div style="font-size:11px;margin-bottom:8px;margin-top:10px">Lebanon BGP Withdraw <span style="color:var(--accent2)">ACTIVE</span></div>
+      <div class="progress-bar"><div class="progress-fill red" style="width:91%"></div></div>
+    </div>
+  </div>
+
+  <div id="globe-container">
+    <canvas id="globe-canvas"></canvas>
+    <div id="globe-overlay"></div>
+    <div id="scanline"></div>
+    <div class="corner tl"></div>
+    <div class="corner tr"></div>
+    <div class="corner bl"></div>
+    <div class="corner br"></div>
+    <div id="crosshair"></div>
+    <div class="region-label" style="top:38%;left:54%">PERSIAN GULF</div>
+    <div class="region-label" style="top:32%;left:56%">IRAN</div>
+    <div class="region-label" style="top:44%;left:52%">STRAIT OF HORMUZ</div>
+    <div class="map-marker strike-m" style="top:36%;left:57%"><div class="marker-ring strike-m"><div class="marker-dot"></div></div></div>
+    <div class="map-marker strike-m" style="top:34%;left:59%"><div class="marker-ring strike-m"><div class="marker-dot"></div></div></div>
+    <div class="map-marker jam-m" style="top:38%;left:55%"><div class="marker-ring jam-m"><div class="marker-dot"></div></div></div>
+    <div class="map-marker ship-m" style="top:44%;left:54%"><div class="marker-ring ship-m"><div class="marker-dot"></div></div></div>
+    <div id="coords">LAT 27.2°N  /  LON 56.3°E  /  ALT 0m  /  THREAT LEVEL: CRITICAL</div>
+  </div>
+
+  <div id="right-panel">
+    <div class="panel-section">
+      <div class="panel-title">▸ OP EPIC FURY TIMELINE</div>
+      <div id="timeline"></div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-title">▸ SATELLITE PASSES</div>
+      <div class="sat-item"><div><div class="sat-name">Maxar WV-3</div><div style="font-size:10px;color:var(--dim)">GSD 30cm</div></div><div class="sat-status active">ACTIVE</div></div>
+      <div class="sat-item"><div><div class="sat-name">Capella SAR</div><div style="font-size:10px;color:var(--dim)">X-band SAR</div></div><div class="sat-status pass">PASSING</div></div>
+      <div class="sat-item"><div><div class="sat-name">USA-234 Topaz</div><div style="font-size:10px;color:var(--dim)">Classified</div></div><div class="sat-status active">ACTIVE</div></div>
+      <div class="sat-item"><div><div class="sat-name">Gaofen-3</div><div style="font-size:10px;color:var(--dim)">C-band SAR</div></div><div class="sat-status sched">T+47 MIN</div></div>
+      <div class="sat-item"><div><div class="sat-name">Persona-2</div><div style="font-size:10px;color:var(--dim)">0.5m optical</div></div><div class="sat-status sched">T+91 MIN</div></div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-title">▸ VESSELS — HORMUZ</div>
+      <div style="font-size:11px;margin-bottom:6px;">Tankers transiting <span style="color:var(--accent4)">↓ 41%</span></div>
+      <div class="progress-bar"><div class="progress-fill red" style="width:59%"></div></div>
+      <div style="font-size:11px;margin-top:10px;margin-bottom:6px;">Vessels gone dark <span style="color:var(--accent2)">12</span></div>
+      <div class="progress-bar"><div class="progress-fill red" style="width:82%"></div></div>
+      <div style="margin-top:12px;font-size:10px;color:var(--dim);line-height:1.6;">
+        VLCC FORTUNE STAR — AIS DARK 03:42Z<br>
+        MV PACIFIC JADE — COURSE REVERSAL<br>
+        MT EAGLE VISTA — ANCHORED (ANCHORAGE 9)<br>
+        BW CORAL — SPEED ANOMALY DETECTED
+      </div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-title">▸ AIRSPACE STATUS</div>
+      <div style="font-size:10px;line-height:2;color:var(--text);">
+        OIIX Tehran FIR <span style="color:var(--accent2);float:right">CLOSED</span><br>
+        ORBB Baghdad FIR <span style="color:var(--accent2);float:right">RESTRICTED</span><br>
+        LCCC Nicosia FIR <span style="color:var(--accent4);float:right">CAUTION</span><br>
+        LLLL Tel Aviv FIR <span style="color:var(--accent2);float:right">NOTAM</span><br>
+        OJAC Amman FIR <span style="color:var(--accent4);float:right">CAUTION</span><br>
+        OOKB Tbilisi FIR <span style="color:var(--accent3);float:right">NORMAL</span><br>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="bottom-bar">
+  <span>WORLDVIEW</span> <span class="sep">|</span>
+  DATA: <span>OSINT AGGREGATED</span> <span class="sep">|</span>
+  SOURCES: <span>ADS-B · AIS · GPSJAM · MAXAR · CAPELLA</span> <span class="sep">|</span>
+  CLASSIFICATION: <span>UNCLASSIFIED // OPEN SOURCE</span> <span class="sep">|</span>
+  <span id="bottom-time">--:--:-- UTC</span>
+</div>
+
+<script>
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getUTCHours()).padStart(2,'0');
+  const m = String(now.getUTCMinutes()).padStart(2,'0');
+  const s = String(now.getUTCSeconds()).padStart(2,'0');
+  const t = `${h}:${m}:${s} UTC`;
+  document.getElementById('clock').textContent = t;
+  document.getElementById('bottom-time').textContent = t;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+const canvas = document.getElementById('globe-canvas');
+const container = document.getElementById('globe-container');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
+camera.position.z = 2.5;
+
+const geo = new THREE.SphereGeometry(1, 64, 64);
+const wireMat = new THREE.MeshBasicMaterial({ color: 0x0a2a3a, wireframe: true, transparent: true, opacity: 0.4 });
+const wireGlobe = new THREE.Mesh(geo, wireMat);
+scene.add(wireGlobe);
+
+const solidMat = new THREE.MeshPhongMaterial({ color: 0x020d18, emissive: 0x020810, transparent: true, opacity: 0.95, shininess: 40 });
+const solidGlobe = new THREE.Mesh(new THREE.SphereGeometry(0.995, 64, 64), solidMat);
+scene.add(solidGlobe);
+
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.08, 32, 32), new THREE.MeshBasicMaterial({ color: 0x00d4ff, transparent: true, opacity: 0.06, side: THREE.BackSide })));
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.04, 32, 32), new THREE.MeshBasicMaterial({ color: 0x004466, transparent: true, opacity: 0.12, side: THREE.BackSide })));
+
+scene.add(new THREE.AmbientLight(0x112233, 2));
+const sun = new THREE.DirectionalLight(0x4488cc, 1.5);
+sun.position.set(3, 1, 2);
+scene.add(sun);
+
+[-60,-30,0,30,60].forEach(lat => {
+  const pts = [];
+  for (let i = 0; i <= 120; i++) {
+    const lon = -180 + 360 * i / 120;
+    const phi = (90 - lat) * Math.PI / 180;
+    const theta = (lon + 180) * Math.PI / 180;
+    pts.push(new THREE.Vector3(-Math.sin(phi)*Math.cos(theta), Math.cos(phi), Math.sin(phi)*Math.sin(theta)).multiplyScalar(1.002));
+  }
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x0a3a5a, transparent: true, opacity: 0.5 })));
+});
+
+for (let lon = -180; lon < 180; lon += 30) {
+  const pts = [];
+  for (let lat = -90; lat <= 90; lat += 2) {
+    const phi = (90 - lat) * Math.PI / 180;
+    const theta = (lon + 180) * Math.PI / 180;
+    pts.push(new THREE.Vector3(-Math.sin(phi)*Math.cos(theta), Math.cos(phi), Math.sin(phi)*Math.sin(theta)).multiplyScalar(1.002));
+  }
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x0a3a5a, transparent: true, opacity: 0.5 })));
+}
+
+function latLonToVec3(lat, lon, r=1.02) {
+  const phi = (90 - lat) * Math.PI / 180;
+  const theta = (lon + 180) * Math.PI / 180;
+  return new THREE.Vector3(-Math.sin(phi)*Math.cos(theta)*r, Math.cos(phi)*r, Math.sin(phi)*Math.sin(theta)*r);
+}
+
+const strikeSites = [
+  { lat: 35.6892, lon: 51.3890 }, { lat: 32.4279, lon: 53.6880 },
+  { lat: 29.5918, lon: 52.5836 }, { lat: 33.5, lon: 48.0 }, { lat: 36.2, lon: 59.6 }
+];
+const strikeGroup = new THREE.Group();
+strikeSites.forEach(s => {
+  const pos = latLonToVec3(s.lat, s.lon);
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff3333 }));
+  dot.position.copy(pos);
+  strikeGroup.add(dot);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.02, 0.03, 32), new THREE.MeshBasicMaterial({ color: 0xff3333, transparent: true, opacity: 0.7, side: THREE.DoubleSide }));
+  ring.position.copy(pos);
+  ring.lookAt(new THREE.Vector3(0,0,0));
+  strikeGroup.add(ring);
+});
+scene.add(strikeGroup);
+
+const hormazPts = [[26.5,57.0],[26.7,56.5],[26.9,56.0],[27.1,55.5],[27.2,55.0]].map(([lat,lon]) => latLonToVec3(lat,lon));
+scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(hormazPts), new THREE.LineBasicMaterial({ color: 0x00d4ff, transparent: true, opacity: 0.8 })));
+
+const jamPts = [];
+for (let a = 0; a <= 360; a += 5) {
+  const phi = a * Math.PI / 180;
+  jamPts.push(latLonToVec3(32 + 5*Math.sin(phi), 50 + 5*Math.cos(phi)));
+}
+scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(jamPts), new THREE.LineBasicMaterial({ color: 0xffaa00, transparent: true, opacity: 0.6 })));
+
+function addFlightArc(lat1,lon1,lat2,lon2,color) {
+  const s = latLonToVec3(lat1,lon1,1.0), e = latLonToVec3(lat2,lon2,1.0);
+  const mid = s.clone().add(e).normalize().multiplyScalar(1.15);
+  const pts = new THREE.QuadraticBezierCurve3(s,mid,e).getPoints(50);
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.5 })));
+}
+addFlightArc(51.5,-0.1,26.0,50.6,0x00d4ff);
+addFlightArc(48.8,2.3,25.2,55.3,0x00d4ff);
+addFlightArc(40.6,-73.8,35.7,51.4,0x00ff88);
+addFlightArc(55.7,37.6,1.3,103.9,0x00d4ff);
+
+const targetRot = { x: 0.45, y: -0.95 };
+let currentRot = { x: 0.3, y: 0.5 };
+let isDragging = false, prevMouse = { x:0, y:0 };
+let autoRotate = true;
+
+container.addEventListener('mousedown', e => { isDragging=true; autoRotate=false; prevMouse={x:e.clientX,y:e.clientY}; });
+container.addEventListener('touchstart', e => { isDragging=true; autoRotate=false; prevMouse={x:e.touches[0].clientX,y:e.touches[0].clientY}; });
+window.addEventListener('mouseup', () => isDragging=false);
+window.addEventListener('touchend', () => isDragging=false);
+window.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  currentRot.y += (e.clientX-prevMouse.x)*0.005;
+  currentRot.x += (e.clientY-prevMouse.y)*0.005;
+  currentRot.x = Math.max(-1.4, Math.min(1.4, currentRot.x));
+  prevMouse={x:e.clientX,y:e.clientY};
+});
+window.addEventListener('touchmove', e => {
+  if (!isDragging) return;
+  currentRot.y += (e.touches[0].clientX-prevMouse.x)*0.005;
+  currentRot.x += (e.touches[0].clientY-prevMouse.y)*0.005;
+  currentRot.x = Math.max(-1.4, Math.min(1.4, currentRot.x));
+  prevMouse={x:e.touches[0].clientX,y:e.touches[0].clientY};
+});
+
+function resize() {
+  const w=container.clientWidth, h=container.clientHeight;
+  renderer.setSize(w,h);
+  camera.aspect=w/h;
+  camera.updateProjectionMatrix();
+}
+resize();
+window.addEventListener('resize', resize);
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (autoRotate) {
+    currentRot.x += (targetRot.x-currentRot.x)*0.01;
+    currentRot.y += (targetRot.y-currentRot.y)*0.01;
+  }
+  scene.children.forEach(c => { c.rotation.y=currentRot.y; c.rotation.x=currentRot.x; });
+  renderer.render(scene,camera);
+}
+animate();
+
+const timelineEvents = [
+  { time:'01:14Z', color:'blue', text:'<b>Airspace closure</b> OIIX Tehran FIR issued. 340+ flights diverted.' },
+  { time:'01:31Z', color:'orange', text:'<b>GPS jamming</b> detected across 9 zones. ADS-B spoofing begins.' },
+  { time:'02:07Z', color:'red', text:'<b>STRIKE 1–3</b> Isfahan nuclear sites. Satellite thermal signatures detected.' },
+  { time:'02:19Z', color:'red', text:'<b>STRIKE 4–7</b> Tehran military installations. IRGC air defense response.' },
+  { time:'02:34Z', color:'blue', text:'<b>AIS dark events</b> — 12 vessels go silent in Strait of Hormuz.' },
+  { time:'02:51Z', color:'red', text:'<b>STRIKE 8–12</b> Natanz, Arak, Fordow sites. Major thermal event detected.' },
+  { time:'03:08Z', color:'orange', text:'<b>Internet disruption</b> — Iran AS12880 drops 78% capacity.' },
+  { time:'03:22Z', color:'red', text:'<b>STRIKE 13–18</b> Shiraz, Mashhad, Tabriz. S-300 radar emissions cease.' },
+  { time:'03:47Z', color:'green', text:'<b>Satellite pass</b> Maxar WV-3 captures BDA imagery — 0.3m GSD.' },
+  { time:'04:15Z', color:'blue', text:'<b>Flight resumption</b> begins. Qatar, UAE corridors reopened.' },
+];
+const tlContainer = document.getElementById('timeline');
+timelineEvents.forEach(ev => {
+  const div = document.createElement('div');
+  div.className = 'timeline-item';
+  div.innerHTML = `<div class="tl-time">${ev.time}</div><div class="tl-bar ${ev.color}"></div><div class="tl-text">${ev.text}</div>`;
+  tlContainer.appendChild(div);
+});
+
+const alerts = [
+  { type:'strike', label:'STRIKE', text:'Thermal anomaly detected 32.4°N 53.7°E — Isfahan' },
+  { type:'jam', label:'GPS JAM', text:'Jamming zone expanded — radius +42km from 33.2°N 48.1°E' },
+  { type:'maritime', label:'AIS DARK', text:'VLCC Fortune Star (IMO 9481123) transponder offline' },
+  { type:'air', label:'AIRSPACE', text:'NOTAM A2847/25 — OIIX FL000-UNL until further notice' },
+  { type:'strike', label:'STRIKE', text:'Secondary explosion signature — Natanz coordinates' },
+  { type:'maritime', label:'MARITIME', text:'Tanker traffic Hormuz ↓41% vs 24hr average' },
+  { type:'jam', label:'GPS JAM', text:'Spoofing detected — aircraft reporting Tehran as location' },
+  { type:'air', label:'DIVERT', text:'QR412 Doha-London diverted via Tbilisi corridor' },
+];
+const feed = document.getElementById('alert-feed');
+let alertIdx = 0;
+function addAlert() {
+  const a = alerts[alertIdx++ % alerts.length];
+  const now = new Date();
+  const time = `${String(now.getUTCHours()).padStart(2,'0')}:${String(now.getUTCMinutes()).padStart(2,'0')}:${String(now.getUTCSeconds()).padStart(2,'0')}Z`;
+  const div = document.createElement('div');
+  div.className = 'alert-item flash';
+  div.innerHTML = `<div><span class="alert-type ${a.type}">${a.label}</span></div><div>${a.text}</div><div class="alert-time">${time}</div>`;
+  feed.insertBefore(div, feed.firstChild);
+  if (feed.children.length > 8) feed.removeChild(feed.lastChild);
+}
+for (let i=0; i<5; i++) addAlert();
+setInterval(addAlert, 6000);
+
+const layers = {};
+function toggleLayer(el, name) {
+  const sw = document.getElementById(`sw-${name}`);
+  layers[name] = !layers[name];
+  sw.classList.toggle('on', layers[name] !== false);
+}
+
+setInterval(() => {
+  document.getElementById('cnt-flights').textContent = Math.floor(230+Math.random()*30);
+  document.getElementById('cnt-commercial').textContent = (2580+Math.floor(Math.random()*30)).toLocaleString();
+  document.getElementById('stat-ships').textContent = Math.floor(140+Math.random()*15);
+}, 5000);
+</script>
+</body>
+</html>
